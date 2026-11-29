@@ -1,9 +1,40 @@
-{ inputs, pkgs, ... }:
+{ inputs, pkgs, lib, config, ... }:
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  font = config.my.terminalFont;
 in
 {
+  imports = [ ./terminal-font.nix ];
+
   # herdr 自身が常駐サーバーと PTY を管理し、中でエージェントを動かすため、
   # bwrap ラッパーは付けず素の状態で入れる。
-  home.packages = [ llmAgents.herdr ];
+  home.packages = [
+    llmAgents.herdr
+    # GUI 版 (デスクトップアプリ)。TUI とは別のアプリで、設定は
+    # ~/.config/herdr-app に置く。llm-agents のラッパーが PATH に
+    # herdr-core を足すので、アプリ自身による curl | sh は起きない。
+    llmAgents."herdr-app"
+  ];
+
+  # herdr-app は settings.json を自分で書き換える (zoom, sounds など) ため、
+  # Home Manager でファイルごと symlink するとアプリ側の保存が壊れる。
+  # 代わりに activation でフォントのキーだけを kitty と揃えてマージする。
+  # レイアウト (layouts/*.json) がフォントを指定している場合はそちらが優先。
+  home.activation.herdrAppFont = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    settings="$HOME/.config/herdr-app/settings.json"
+    $DRY_RUN_CMD mkdir -p "$(dirname "$settings")"
+    if [ -z "''${DRY_RUN_CMD:-}" ]; then
+      if [ ! -f "$settings" ]; then
+        printf '{}\n' > "$settings"
+      fi
+      tmp="$(mktemp)"
+      ${pkgs.jq}/bin/jq \
+        --arg font ${lib.escapeShellArg font.family} \
+        --argjson size ${toString (font.sizePt * 4 / 3)} \
+        '.font = $font | .font_size = $size' \
+        "$settings" > "$tmp"
+      chmod 644 "$tmp"
+      mv "$tmp" "$settings"
+    fi
+  '';
 }

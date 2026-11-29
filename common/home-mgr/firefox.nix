@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   # GNOME has no compositor-side wallpaper blur, so translucent chrome just
   # looks muddy. Set this back to true to restore the niri/Hyprland look.
@@ -91,4 +91,16 @@ in
       '';
     };
   };
+
+  # Firefox Developer Edition alongside the stable Firefox installed by
+  # NixOS. The same GDK_BACKEND workaround as the stable wrapper keeps links
+  # opened from Electron apps working.
+  home.packages = [
+    (pkgs.firefox-devedition.overrideAttrs (old: {
+      makeWrapperArgs = old.makeWrapperArgs ++ [
+        "--unset"
+        "GDK_BACKEND"
+      ];
+    }))
+  ];
 }

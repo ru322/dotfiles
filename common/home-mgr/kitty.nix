@@ -1,9 +1,11 @@
-{ ... }:
+{ config, ... }:
 {
+  imports = [ ./terminal-font.nix ];
+
   programs.kitty = {
     enable = true;
-    font.name = "UDEV Gothic 35NF";
-    font.size = 12;
+    font.name = config.my.terminalFont.family;
+    font.size = config.my.terminalFont.sizePt;
     themeFile = "tokyo_night_night";
     settings = {
       background_opacity = "1";
