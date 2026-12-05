@@ -37,9 +37,6 @@ in
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  # Let systemd discover the swapfile's resume offset and pass it through
-  # the HibernateLocation EFI variable when hibernating.
-  boot.initrd.systemd.enable = true;
 
   # Keep the classic OpenSSH agent (keys added by ssh-add survive across
   # sessions); GNOME's gcr agent would otherwise be installed as the only
