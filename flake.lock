@@ -161,15 +161,16 @@
     "karukan": {
       "flake": false,
       "locked": {
-        "lastModified": 1795253417,
-        "narHash": "sha256-Qkubj92MZM7EfoWJKg0mCCrPDxNWkjz/YYsEa7Fs6JY=",
-        "owner": "togatoga",
+        "lastModified": 1796284042,
+        "narHash": "sha256-tOzJlszp2vu5ipdBH+rnR77AyliZez+lUhJlf+O7Khc=",
+        "owner": "ru322",
         "repo": "karukan",
-        "rev": "2f0a00a1802538b668e11b49760d4a97f717b637",
+        "rev": "fdf1a3a3b0327cc7a3c4f673e353bb1fc1a15d66",
         "type": "github"
       },
       "original": {
-        "owner": "togatoga",
+        "owner": "ru322",
+        "ref": "ru322/work",
         "repo": "karukan",
         "type": "github"
       }

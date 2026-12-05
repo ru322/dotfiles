@@ -34,7 +34,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     karukan = {
-      url = "github:togatoga/karukan";
+      # togatoga/karukan fork. The ru322/work branch adds the [conversion]
+      # `predictive` toggle (prefix-match candidates).
+      url = "github:ru322/karukan/ru322/work";
       flake = false;
     };
   };

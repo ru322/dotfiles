@@ -42,5 +42,6 @@
     iverilog
     lazygit
     sqlite
+    bun
   ];
 }

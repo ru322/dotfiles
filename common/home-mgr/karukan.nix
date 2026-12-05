@@ -32,6 +32,8 @@
       [conversion]
       # Convert on Space only, like the old hazkey setup.
       live_conversion = false
+      # No prefix-match (predictive) candidates; exact reading matches only.
+      predictive = false
     '';
   };
 }

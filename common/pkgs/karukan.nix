@@ -1,5 +1,7 @@
 # fcitx5 frontend for the Karukan Japanese IME.
-# https://github.com/togatoga/karukan
+# https://github.com/ru322/karukan (ru322/work branch), a fork of
+# https://github.com/togatoga/karukan that adds the [conversion]
+# `predictive` toggle for prefix-match candidates.
 #
 # The source is pinned by the `karukan` flake input. When updating it,
 # refresh `cargoDeps.hash` (build once with lib.fakeHash to get the new value).
