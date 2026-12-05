@@ -70,6 +70,10 @@ home-manager switch --flake path:.#<machine>
 - TUI のタブは `OPENCODE_CLI_CONFIG_CONTENT` で無効化しています (`tabs.mode: "off"`)。
   グローバルの `~/.config/opencode/cli.json` は変更しません。
 - SSH 鍵が見えないため、`git push` はサンドボックス外で行います。
+- `gh` はホストでログイン済みのトークン (`gh auth token`) を `GH_TOKEN` として
+  サンドボックスへ渡すので、`~/.config/gh` を遮蔽していてもそのまま使えます。
+- WSL で `/etc/resolv.conf` が `/mnt/wsl/resolv.conf` へのシンボリックリンクの
+  場合も、DNS 設定だけは読み取り専用で戻すので名前解決できます。
 - ネットワークは隔離していません (モデル API に接続するため)。
 
 ## Satori のデスクトップ

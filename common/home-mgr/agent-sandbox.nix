@@ -240,6 +240,11 @@ let
         --chmod 1777 /tmp
         --dir /tmp/runtime
         --chmod 0700 /tmp/runtime
+        # gh は ~/.config/gh を読めないと起動できないので、空の設定ディレクトリを
+        # 用意して GH_TOKEN と組み合わせて使う。
+        --dir /tmp/gh
+        --chmod 0700 /tmp/gh
+        --setenv GH_CONFIG_DIR /tmp/gh
         --dev /dev
         --tmpfs /dev/shm
         --chmod 1777 /dev/shm
@@ -263,12 +268,29 @@ let
 
       ${envArgs}
 
+      # gh のログイン済みトークンをサンドボックスへ渡す。~/.config/gh は遮蔽
+      # されるため、GH_TOKEN がないとサンドボックス内の gh が未ログインになる。
+      gh_token=$(${pkgs.gh}/bin/gh auth token 2>/dev/null || true)
+      if [ -n "''${gh_token:-}" ]; then
+        args+=( --setenv GH_TOKEN "$gh_token" )
+      fi
+
       # /run は tmpfs で隠すが、NixOS のシステムプロファイルだけは RO で戻す。
       if [ -d /run/current-system ]; then
         args+=( --ro-bind /run/current-system /run/current-system )
       fi
       if [ -d /run/wrappers ]; then
         args+=( --ro-bind /run/wrappers /run/wrappers )
+      fi
+
+      # WSL では /etc/resolv.conf が /mnt/wsl/resolv.conf へのシンボリック
+      # リンクで、/mnt を tmpfs で遮蔽するとリンク切れになる。DNS 設定だけは
+      # 読み取り専用で戻す。
+      if [ -L /etc/resolv.conf ]; then
+        resolv_conf=$(${coreutils}/bin/readlink -f /etc/resolv.conf)
+        if [ -e "$resolv_conf" ]; then
+          args+=( --ro-bind "$resolv_conf" "$resolv_conf" )
+        fi
       fi
 
       # 認証・機密・プライベートパスを遮蔽する。
