@@ -4,7 +4,12 @@ let
   font = config.my.terminalFont;
 in
 {
-  imports = [ ./terminal-font.nix ];
+  # スマホ版は SSH 先で herdr-core (hc) を実行する。herdr-app のラッパーは
+  # アプリ内の PATH にしか core を足さないので、単体でも入れておく。
+  imports = [
+    ./herdr-core.nix
+    ./terminal-font.nix
+  ];
 
   # herdr 自身が常駐サーバーと PTY を管理し、中でエージェントを動かすため、
   # bwrap ラッパーは付けず素の状態で入れる。
