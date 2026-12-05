@@ -13,6 +13,8 @@
   rustc,
   cmake,
   pkg-config,
+  aws-lc,
+  oniguruma,
   kdePackages,
   fcitx5,
   libxkbcommon,
@@ -46,6 +48,11 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs = [
     fcitx5
     libxkbcommon
+    # nixpkgs 26.11 の cargoSetupHook はシステムライブラリを強制する
+    # (aws-lc-sys には AWS_LC_SYS_USE_SYSTEM、onig_sys には
+    # RUSTONIG_SYSTEM_LIBONIG) ため、それぞれの本体を渡す。
+    aws-lc
+    oniguruma
   ];
 
   env = {
