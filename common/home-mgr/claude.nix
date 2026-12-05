@@ -2,6 +2,7 @@
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   sandbox = import ./agent-sandbox.nix { inherit pkgs; };
+  agentSkills = import ./agent-skills.nix { inherit lib; };
   statusline = pkgs.writeShellApplication {
     name = "claude-statusline";
     runtimeInputs = [ pkgs.jq pkgs.coreutils ];
@@ -14,6 +15,13 @@ in
         (sandbox.claude { pkg = llmAgents.claude-code; })
         llmAgents.claude-desktop
     ];
+
+    # OpenCode / Codex と共通のグローバル指示とスキル。
+    home.file =
+      (agentSkills ".claude/skills")
+      // {
+        ".claude/CLAUDE.md".source = ../agents/AGENTS.md;
+      };
 
     # settings.json は Claude Code 自身も書き換えるので symlink にせず、
     # statusLine キーだけ jq でマージする

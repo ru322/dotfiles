@@ -27,6 +27,30 @@ home-manager switch --flake path:.#<machine>
 
 `path:` を付けると、Git に add する前の新規ファイルも含めて評価されます。
 
+## AI エージェント共通の指示
+
+`common/agents/AGENTS.md` を OpenCode / Codex / Claude Code のグローバル指示として
+共有しています。Home Manager が次の 3 か所に同じファイルを配置します。
+
+- `~/.config/opencode/AGENTS.md` (OpenCode)
+- `~/.codex/AGENTS.md` (Codex)
+- `~/.claude/CLAUDE.md` (Claude Code)
+
+プロジェクト固有の指示は各リポジトリの `AGENTS.md` に書きます。OpenCode は
+`AGENTS.md` が無いディレクトリでは `CLAUDE.md` を読むため、両方を置く必要はありません。
+
+## AI エージェント共通のスキル
+
+`common/agents/skills/<name>/SKILL.md` を 3 ツールで共有します。
+`common/home-mgr/agent-skills.nix` がディレクトリを自動検出し、次の 3 か所にリンクします。
+
+- `~/.config/opencode/skills/<name>` (OpenCode)
+- `~/.claude/skills/<name>` (Claude Code)
+- `~/.codex/skills/<name>` (Codex)
+
+スキルの追加は `common/agents/skills/README.md` と `self-add-skill` スキルを参照してください。
+外部から取り込んだスキルの出典も同じ README に記録しています。
+
 ## AI エージェントのサンドボックス
 
 `common/home-mgr/agent-sandbox.nix` が bwrap でエージェントを包みます。

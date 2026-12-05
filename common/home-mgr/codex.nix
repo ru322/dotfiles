@@ -2,6 +2,7 @@
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   sandbox = import ./agent-sandbox.nix { inherit pkgs; };
+  agentSkills = import ./agent-skills.nix { inherit lib; };
   opencode = pkgs.symlinkJoin {
     name = "opencode";
     paths = [ llmAgents.opencode2 ];
@@ -11,6 +12,15 @@ let
   };
 in
 {
+  # OpenCode / Codex で共有するグローバル指示とスキル。
+  home.file =
+    (agentSkills ".config/opencode/skills")
+    // (agentSkills ".codex/skills")
+    // {
+      ".config/opencode/AGENTS.md".source = ../agents/AGENTS.md;
+      ".codex/AGENTS.md".source = ../agents/AGENTS.md;
+    };
+
   programs.codex = {
     enable = true;
     package = llmAgents.codex;
