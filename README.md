@@ -27,6 +27,10 @@ home-manager switch --flake path:.#<machine>
 
 `path:` を付けると、Git に add する前の新規ファイルも含めて評価されます。
 
+NixWSL では WSL の underlay が path MTU 1280 なのに eth0 が 1360 のままだと、
+大きい HTTPS/TLS パケットが落ちて `cache.nixos.org` などへ接続できません。
+`machines/NixWSL/configuration.nix` の systemd サービスで eth0 の MTU を 1280 に固定しています。
+
 ## AI エージェント共通の指示
 
 `common/agents/AGENTS.md` を OpenCode / Codex / Claude Code のグローバル指示として

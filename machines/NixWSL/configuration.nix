@@ -35,6 +35,20 @@ in
     };
   };
 
+  # WSL の underlay は path MTU 1280 だが eth0 が 1360 のままだと、
+  # 大きい TLS パケットが落ちて cache.nixos.org などへ接続できなくなる。
+  systemd.services.wsl-mtu = {
+    description = "Clamp eth0 MTU to the WSL underlay path MTU";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-udevd.service" ];
+    before = [ "nix-daemon.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = "${pkgs.iproute2}/bin/ip link set dev eth0 mtu 1280";
+  };
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
