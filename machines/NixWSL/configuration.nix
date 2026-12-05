@@ -28,6 +28,8 @@ in
     isNormalUser = true;
     extraGroups = ["wheel" "docker"];
     openssh.authorizedKeys.keys = sshKeys;
+    # SSH や herdr のセッションを切っても systemd user サービスを止めない。
+    linger = true;
   };
   nix = {
     settings = {
