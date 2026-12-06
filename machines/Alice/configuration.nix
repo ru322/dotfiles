@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 let
   sshKeys = import ../../resources/ssh-keys/koyama.nix;
 in
@@ -11,7 +11,7 @@ in
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../../common/nixos/ssh.nix
-    # ../../common/nixos/hyprland.nix
+    ../../common/nixos/gnome.nix
     ../../common/nixos/nix.nix
     ../../common/nixos/programs.nix
     ../../common/nixos/fonts.nix
@@ -22,12 +22,44 @@ in
     ../../common/nixos/podman.nix
   ];
 
+  # The GNOME module (common/nixos/gnome.nix) enables GDM and the GNOME
+  # portal stack; no compositor-specific session or portal overrides needed.
+
+  # GNOME does not implement zwp_input_method_v2, so fcitx5's Wayland frontend
+  # (used by niri/Hyprland) cannot work here. Let GTK/Qt applications talk to
+  # fcitx5 through their IM modules instead; XMODIFIERS covers X11 apps.
+  i18n.inputMethod.fcitx5.waylandFrontend = false;
+
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # Keep the classic OpenSSH agent (keys added by ssh-add survive across
+  # sessions); GNOME's gcr agent would otherwise be installed as the only
+  # agent. gcr-ssh-agent is enabled by default by the GNOME module.
+  services.gnome.gcr-ssh-agent.enable = false;
+  programs.ssh.startAgent = true;
+  programs.ssh.extraConfig = ''
+    AddKeysToAgent yes
+  '';
+
+  # As large as RAM so that the hibernation image fits. The systemd initrd
+  # reads the swap file's resume offset from the HibernateLocation EFI
+  # variable, so no resume= kernel parameter is needed.
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 32 * 1024;
+    }
+  ];
+
+  # Pause MPD before suspend so music doesn't resume on wake (MPD listens on 127.0.0.1:6600).
+  powerManagement.powerDownCommands = ''
+    ${pkgs.mpc}/bin/mpc -q -h 127.0.0.1 pause || true
+  '';
+
   # NVIDIA (RTX). The open kernel modules are required for newer GPUs and
-  # work on Turing and later; modesetting is required by niri (Wayland).
+  # work on Turing and later; modesetting is required by Wayland (GDM).
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
@@ -50,12 +82,11 @@ in
   # Enable networking
   networking.networkmanager.enable = true;
 
-  # Bluetooth (BlueZ) with blueman for pairing from the desktop.
+  # Bluetooth (BlueZ); pairing and device management use GNOME Settings.
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
   };
-  services.blueman.enable = true;
 
   # Set your time zone.
   time.timeZone = "Asia/Tokyo";
@@ -115,7 +146,7 @@ in
   };
 
   # Install firefox.
-  #programs.firefox.enable = true;
+  programs.firefox.enable = true;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

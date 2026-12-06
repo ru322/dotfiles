@@ -108,7 +108,7 @@ kitty、`Super+E` で Nautilus、`Super+Q` でウィンドウを閉じます。
 (通知一覧は `Super+M`)。ワークスペースは `Super+Ctrl+←/→` で移動します。
 スクリーンショットは GNOME 標準の Print / Alt+Print / Shift+Print です。
 
-## MATLAB (Satori)
+## MATLAB (Satori, Alice)
 
 MATLAB は distrobox (podman) のコンテナ内で動かします。Nix が管理するのは
 コンテナ定義 (`common/home-mgr/matlab.nix`) とランチャーの `matlab` コマンドだけで、

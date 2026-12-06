@@ -136,8 +136,7 @@
         };
         modules = [
           inputs.vscode-server.nixosModules.default
-          ./common/nixos/hazkey.nix
-          ./common/nixos/niri.nix
+          ./common/nixos/karukan.nix
           ./machines/Alice/configuration.nix
         ];
       };

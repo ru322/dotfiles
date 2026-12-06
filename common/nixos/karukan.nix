@@ -16,8 +16,8 @@ in
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
-    # GNOME does not implement zwp_input_method_v2, so Satori opts out in its
-    # own configuration.
+    # GNOME does not implement zwp_input_method_v2, so machines running GNOME
+    # opt out in their own configuration.
     fcitx5.waylandFrontend = lib.mkDefault true;
     fcitx5.addons = with pkgs; [
       fcitx5-gtk

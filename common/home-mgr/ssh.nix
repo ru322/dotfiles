@@ -5,7 +5,7 @@
     # Home Manager used to inject a "Host *" block with OpenSSH's own default
     # values (addKeysToAgent no, no multiplexing, etc.). Those defaults will be
     # removed; opt out now and let OpenSSH and the system ssh_config decide.
-    # Satori's /etc/ssh/ssh_config sets AddKeysToAgent yes.
+    # /etc/ssh/ssh_config sets AddKeysToAgent yes (programs.ssh.extraConfig).
     enableDefaultConfig = false;
 
     # extraConfig requires a default host block to exist. Keep only the one
