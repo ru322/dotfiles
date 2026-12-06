@@ -1,5 +1,5 @@
 # common/agents/skills 配下のスキルを、指定したスキルディレクトリへリンクする。
-# OpenCode / Claude Code / Codex で同じスキルを共有する。
+# OpenCode / Claude Code / Codex / Antigravity で同じスキルを共有する。
 { lib }:
 let
   skillsDir = ../agents/skills;

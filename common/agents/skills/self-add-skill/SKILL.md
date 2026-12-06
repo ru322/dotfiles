@@ -6,7 +6,7 @@ description: Home Manager 管理下の dotfiles に新しい Agent Skill を追�
 # Self Add Skill
 
 このリポジトリでは、スキルは Nix Home Manager が管理している。`~/.config/opencode/skills/`、
-`~/.claude/skills/`、`~/.codex/skills/` に直接ファイルを作っても、次の
+`~/.claude/skills/`、`~/.codex/skills/`、`~/.gemini/config/skills/` に直接ファイルを作っても、次の
 `home-manager switch` で管理外のファイルとして残るか、上書きされる。
 
 新しいスキルは `common/agents/skills/<skill-name>/SKILL.md` に追加する。
@@ -40,11 +40,12 @@ description: <いつ使うか>
 ### 3. 配置を確認する
 
 `common/home-mgr/agent-skills.nix` が `common/agents/skills/*` を自動で検出し、
-次の 3 か所にリンクする。
+次の 4 か所にリンクする。
 
 - `~/.config/opencode/skills/<skill-name>` (OpenCode)
 - `~/.claude/skills/<skill-name>` (Claude Code)
 - `~/.codex/skills/<skill-name>` (Codex)
+- `~/.gemini/config/skills/<skill-name>` (Antigravity)
 
 特定のツールだけに配りたい場合は、`agent-skills.nix` のリンク先を分けるか、
 スキル側に `tools` 相当の情報を足す。現在は全ツール共通でよい。
@@ -68,6 +69,7 @@ home-manager switch --flake path:.#<machine>
 ls -l ~/.config/opencode/skills/<skill-name>
 ls -l ~/.claude/skills/<skill-name>
 ls -l ~/.codex/skills/<skill-name>
+ls -l ~/.gemini/config/skills/<skill-name>
 ```
 
 ## 注意

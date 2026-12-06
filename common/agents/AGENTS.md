@@ -1,6 +1,6 @@
 # 共通エージェント指示
 
-このファイルは OpenCode / Codex / Claude Code で共有するグローバル指示です。
+このファイルは OpenCode / Codex / Claude Code / Antigravity で共有するグローバル指示です。
 プロジェクト固有の指示は、各リポジトリの `AGENTS.md` / `CLAUDE.md` に書いてください。
 
 ## 応答

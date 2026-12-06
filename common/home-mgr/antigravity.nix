@@ -1,7 +1,13 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  pkgs,
+  lib,
+  ...
+}:
 let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   sandbox = import ./agent-sandbox.nix { inherit pkgs; };
+  agentSkills = import ./agent-skills.nix { inherit lib; };
 in
 {
   home.packages = [
@@ -14,8 +20,12 @@ in
     pkgs.jq
   ];
 
-  home.file.".gemini/config/skills/herdr-opencode" = {
-    source = ../.gemini/skills/herdr-opencode;
-    recursive = true;
+  # OpenCode / Codex / Claude Code と共通のグローバル指示とスキル。
+  home.file = (agentSkills ".gemini/config/skills") // {
+    ".gemini/config/AGENTS.md".source = ../agents/AGENTS.md;
+    ".gemini/config/skills/herdr-opencode" = {
+      source = ../.gemini/skills/herdr-opencode;
+      recursive = true;
+    };
   };
 }

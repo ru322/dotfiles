@@ -1,6 +1,6 @@
 # Agent Skills
 
-Home Manager で OpenCode / Claude Code / Codex に配る Agent Skills。
+Home Manager で OpenCode / Claude Code / Codex / Antigravity に配る Agent Skills。
 `common/home-mgr/agent-skills.nix` が `*/SKILL.md` を自動検出し、
 各ツールのスキルディレクトリへリンクする。
 
@@ -16,6 +16,7 @@ Home Manager で OpenCode / Claude Code / Codex に配る Agent Skills。
 - OpenCode: `~/.config/opencode/skills/<name>`
 - Claude Code: `~/.claude/skills/<name>`
 - Codex: `~/.codex/skills/<name>`
+- Antigravity: `~/.gemini/config/skills/<name>`
 
 ## 出典
 
