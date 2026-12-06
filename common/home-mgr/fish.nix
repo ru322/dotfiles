@@ -10,6 +10,7 @@
       lg = "lazygit";
       sp = "spotify_player";
       lv = "NVIM_APPNAME=lazyvim nvim";
+      nd = "nix develop";
     };
     functions = {
       gcd = ''
