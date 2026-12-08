@@ -16,13 +16,27 @@ in
       hackgen-nf-font
       nerd-fonts."m+"
       azuki
+      # Free substitutes for Microsoft Symbol and MathType's MT Extra, which are
+      # proprietary and absent from nixpkgs. Aliased below.
+      symbola
+      stix-two
     ];
     fontDir.enable = true;
-    fontconfig.defaultFonts = {
-      serif = [ "Harano Aji Mincho" ];
-      sansSerif = [ "Harano Aji Gothic" ];
-      monospace = [ "HackGen Console NF" ];
-      emoji = [ "Noto Color Emoji" ];
+    fontconfig = {
+      aliases = {
+        "Symbol" = {
+          default = [ "Symbola" ];
+        };
+        "MT Extra" = {
+          default = [ "STIX Two Math" ];
+        };
+      };
+      defaultFonts = {
+        serif = [ "Harano Aji Mincho" ];
+        sansSerif = [ "Harano Aji Gothic" ];
+        monospace = [ "HackGen Console NF" ];
+        emoji = [ "Noto Color Emoji" ];
+      };
     };
   };
 }
