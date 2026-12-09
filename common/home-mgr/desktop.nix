@@ -10,6 +10,11 @@
     };
   };
 
+  # GNOME の「既定のアプリ」変更などで mimeapps.list が通常ファイルとして
+  # 書き戻されるため、home-manager switch のたびに backup を要求される。
+  xdg.configFile."mimeapps.list".force = true;
+  xdg.dataFile."applications/mimeapps.list".force = true;
+
   fonts.fontconfig.enable = true;
 
   home.packages = with pkgs; [

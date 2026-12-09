@@ -61,7 +61,13 @@ in
       name = "Afterglow-Recolored-Catppuccin-Pink";
       size = 24;
     };
+    # GNOME/GTK アプリが settings.ini を通常ファイルとして書き戻すため、
+    # home-manager switch のたびに backup を要求される。常に上書きする。
+    gtk2.force = true;
   };
+
+  xdg.configFile."gtk-3.0/settings.ini".force = true;
+  xdg.configFile."gtk-4.0/settings.ini".force = true;
 
   xdg.configFile."fcitx5/config".text = ''
     [Behavior]
