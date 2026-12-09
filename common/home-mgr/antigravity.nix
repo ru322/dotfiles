@@ -28,4 +28,16 @@ in
       recursive = true;
     };
   };
+
+  # agy の内蔵ターミナルサンドボックスは外側 bwrap の mount namespace と
+  # 衝突する。agy 自身も settings.json を書き換えるので symlink にせず、
+  # このキーだけ jq でマージする。
+  home.activation.agyTerminalSandbox = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.gemini/antigravity-cli/settings.json"
+    run mkdir -p "$HOME/.gemini/antigravity-cli"
+    [ -s "$f" ] || run sh -c "echo '{}' > \"$f\""
+    tmp=$(mktemp)
+    ${pkgs.jq}/bin/jq '.enableTerminalSandbox = false' "$f" > "$tmp"
+    run mv "$tmp" "$f"
+  '';
 }

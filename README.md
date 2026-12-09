@@ -66,7 +66,7 @@ NixWSL では WSL の underlay が path MTU 1280 なのに eth0 が 1360 のま�
 - `/mnt`（`/mnt/nas` を含む）、`/media`、`/run`（gvfs, ssh-agent, keyring, dbus, podman など）、`/var`、`/tmp` は tmpfs で遮蔽します。`/mnt/nas` 配下からの起動も拒否します。
 - SSH 鍵、GPG、keyring、各種 CLI/クラウド認証、ブラウザプロファイル、個人用ディレクトリ（`Documents`, `Downloads`, `Pictures`, `myObsidian` など）、シェル履歴、他エージェントの認証・状態ディレクトリ（および `herdr` ソケット）を遮蔽します。
   - `agy` のみ `herdr-opencode` スキル用に `~/.config/herdr` の遮蔽を解除しています（`opencode` / `claude` / `codex` では引き続き遮蔽）。
-  - `agy` の内蔵ターミナルサンドボックスは外側 bwrap の mount namespace と衝突するため、ラッパーから `enableTerminalSandbox: false` を渡して無効化しています。隔離は外側 bwrap が担当します。
+  - `agy` の内蔵ターミナルサンドボックスは外側 bwrap の mount namespace と衝突するため、ラッパーの `--settings` と `~/.gemini/antigravity-cli/settings.json` の両方で `enableTerminalSandbox: false` にしています。隔離は外側 bwrap が担当します。
 - 書き込み可能なのは起動時のカレントディレクトリと、各エージェント自身の状態ディレクトリだけです（`agy`: `~/.gemini`, `~/.config/antigravity`, `~/.cache/antigravity`、`opencode`: `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`、`claude`: `~/.claude`, `~/.claude.json`, `~/.cache/claude-cli-nodejs`、`codex`: `~/.codex`, `~/.local/state/codex`, `~/.cache/codex-runtimes`）。
 
 - `opencode` は `--standalone` で起動し、ホストのバックグラウンドサービスには接続しません。
