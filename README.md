@@ -60,23 +60,24 @@ NixWSL では WSL の underlay が path MTU 1280 なのに eth0 が 1360 のま�
 ## AI エージェントのサンドボックス
 
 `common/home-mgr/agent-sandbox.nix` が bwrap でエージェントを包みます。
-`agy` / `opencode` / `claude` / `codex` はすべて **RO ベース + 機密マスク + 選択的 RW** で隔離します。
+`opencode` / `claude` / `codex` は **RO ベース + 機密マスク + 選択的 RW** で隔離します。
+`agy` は内蔵ターミナルサンドボックスに隔離を任せ、外側 bwrap では `/mnt/nas` だけを tmpfs で隠します。
 
 - `/` 全体を読み取り専用 (`--ro-bind`) にし、非認証の設定ファイル（git, nvim, fish, Nix プロファイルなど）は閲覧できます。
 - `/mnt`（`/mnt/nas` を含む）、`/media`、`/run`（gvfs, ssh-agent, keyring, dbus, podman など）、`/var`、`/tmp` は tmpfs で遮蔽します。`/mnt/nas` 配下からの起動も拒否します。
 - SSH 鍵、GPG、keyring、各種 CLI/クラウド認証、ブラウザプロファイル、個人用ディレクトリ（`Documents`, `Downloads`, `Pictures`, `myObsidian` など）、シェル履歴、他エージェントの認証・状態ディレクトリ（および `herdr` ソケット）を遮蔽します。
-  - `agy` のみ `herdr-opencode` スキル用に `~/.config/herdr` の遮蔽を解除しています（`opencode` / `claude` / `codex` では引き続き遮蔽）。
-  - `agy` の内蔵ターミナルサンドボックスは外側 bwrap の mount namespace と衝突するため、ラッパーの `--settings` と `~/.gemini/antigravity-cli/settings.json` の両方で `enableTerminalSandbox: false` にしています。隔離は外側 bwrap が担当します。
-- 書き込み可能なのは起動時のカレントディレクトリと、各エージェント自身の状態ディレクトリだけです（`agy`: `~/.gemini`, `~/.config/antigravity`, `~/.cache/antigravity`、`opencode`: `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`、`claude`: `~/.claude`, `~/.claude.json`, `~/.cache/claude-cli-nodejs`、`codex`: `~/.codex`, `~/.local/state/codex`, `~/.cache/codex-runtimes`）。
+- 書き込み可能なのは起動時のカレントディレクトリと、各エージェント自身の状態ディレクトリだけです（`opencode`: `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`、`claude`: `~/.claude`, `~/.claude.json`, `~/.cache/claude-cli-nodejs`、`codex`: `~/.codex`, `~/.local/state/codex`, `~/.cache/codex-runtimes`）。
+- `agy` は外側 bwrap で機密マスクをしないため、SSH 鍵やクラウド認証を agy 本体から読めます。内蔵サンドボックスの権限設定で制御してください。
+- `agy` の内蔵ターミナルサンドボックスを使うため、`~/.gemini/antigravity-cli/settings.json` の `enableTerminalSandbox` は `true` にマージします。
 
 - `opencode` は `--standalone` で起動し、ホストのバックグラウンドサービスには接続しません。
   さらに `service.json` を空に上書きするので、ホスト側サービスの API も叩けません。
-- 追加で許可・遮蔽したいパスは各モジュール (`antigravity.nix`, `codex.nix`, `claude.nix`) の
-  `sandbox.agy` / `sandbox.opencode` / `sandbox.claude` / `sandbox.codex` に
+- 追加で許可・遮蔽したいパスは `codex.nix` / `claude.nix` の
+  `sandbox.opencode` / `sandbox.claude` / `sandbox.codex` に
   `extraWritable`, `extraReadOnly`, `extraMasked`, `unmasked` を渡して調整します。
 - TUI のタブは `OPENCODE_CLI_CONFIG_CONTENT` で無効化しています (`tabs.mode: "off"`)。
   グローバルの `~/.config/opencode/cli.json` は変更しません。
-- SSH 鍵が見えないため、`git push` はサンドボックス外で行います。
+- `opencode` / `claude` / `codex` では SSH 鍵が見えないため、`git push` はサンドボックス外で行います。
 - `gh` はホストでログイン済みのトークン (`gh auth token`) を `GH_TOKEN` として
   サンドボックスへ渡すので、`~/.config/gh` を遮蔽していてもそのまま使えます。
 - WSL で `/etc/resolv.conf` が `/mnt/wsl/resolv.conf` へのシンボリックリンクの

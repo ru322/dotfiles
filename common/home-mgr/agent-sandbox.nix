@@ -5,7 +5,7 @@
 # /mnt/nas や認証系・プライベートパスを遮蔽し、ワークスペースとエージェント自身の
 # 状態ディレクトリだけを選択的に RW で公開する。
 #
-# workspace (およびプリセット agy / opencode / claude / codex):
+# workspace (およびプリセット opencode / claude / codex):
 #   RO ベース + 機密マスク + 選択的 RW モード。
 #   - `/` を `--ro-bind` で読み取り専用にする（非認証の config 類は閲覧可）。
 #   - `/mnt`（`/mnt/nas` を含む）, `/media`, `/run`（gvfs, ssh-agent, keyring,
@@ -405,37 +405,6 @@ let
       '';
     };
 
-  agy =
-    {
-      pkg,
-      bin ? "agy",
-      extraWritable ? [ ],
-      extraReadOnly ? [ ],
-      extraMasked ? [ ],
-      unmasked ? [ ],
-    }:
-    workspace {
-      inherit
-        pkg
-        bin
-        extraWritable
-        extraReadOnly
-        extraMasked
-        unmasked
-        ;
-      stateDirs = [
-        ".gemini"
-        ".config/antigravity"
-        ".cache/antigravity"
-      ];
-      # agy の内蔵ターミナルサンドボックスは、外側 bwrap が作った mount
-      # namespace 内で /proc/cpuinfo を remount できず、sandbox server が
-      # connection reset になる。隔離は外側 bwrap が担当するので内蔵側は切る。
-      extraCmdSetup = ''
-        cmd_args+=( --settings '{"enableTerminalSandbox":false}' )
-      '';
-    };
-
   claude =
     {
       pkg,
@@ -492,7 +461,6 @@ in
   inherit
     workspace
     opencode
-    agy
     claude
     codex
     ;
@@ -511,11 +479,11 @@ in
           ;;
       esac
 
+      # 新しい pid / proc namespace は作らない。agy の内蔵サンドボックスが
+      # 自前で作る proc と衝突するため、ここでは /mnt/nas を覆うだけにする。
       exec ${bwrap} \
         --dev-bind / / \
         --tmpfs /mnt/nas \
-        --unshare-pid \
-        --proc /proc \
         --die-with-parent \
         -- ${pkg}/bin/${bin} "$@"
     '';

@@ -11,13 +11,9 @@ let
 in
 {
   home.packages = [
-    # RO ベース + 機密マスク + 選択的 RW で隔離する。
-    # herdr-opencode スキルで herdr CLI を使うため、agy のみ .config/herdr を許可する。
-    (sandbox.agy {
-      pkg = llmAgents.antigravity-cli;
-      unmasked = [ ".config/herdr" ];
-    })
-    pkgs.jq
+    # agy は内蔵ターミナルサンドボックスに隔離を任せる。
+    # 外側 bwrap では /mnt/nas だけを tmpfs で隠す。
+    (sandbox.hideNas llmAgents.antigravity-cli "agy")
   ];
 
   # OpenCode / Codex / Claude Code と共通のグローバル指示とスキル。
@@ -29,15 +25,14 @@ in
     };
   };
 
-  # agy の内蔵ターミナルサンドボックスは外側 bwrap の mount namespace と
-  # 衝突する。agy 自身も settings.json を書き換えるので symlink にせず、
-  # このキーだけ jq でマージする。
+  # 以前の設定で enableTerminalSandbox=false が残っていても、内蔵サンドボックスを
+  # 使う構成に戻す。agy 自身も settings.json を書き換えるので jq でマージする。
   home.activation.agyTerminalSandbox = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     f="$HOME/.gemini/antigravity-cli/settings.json"
     run mkdir -p "$HOME/.gemini/antigravity-cli"
     [ -s "$f" ] || run sh -c "echo '{}' > \"$f\""
     tmp=$(mktemp)
-    ${pkgs.jq}/bin/jq '.enableTerminalSandbox = false' "$f" > "$tmp"
+    ${pkgs.jq}/bin/jq '.enableTerminalSandbox = true' "$f" > "$tmp"
     run mv "$tmp" "$f"
   '';
 }
