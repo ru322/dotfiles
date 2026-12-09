@@ -59,16 +59,16 @@ NixWSL では WSL の underlay が path MTU 1280 なのに eth0 が 1360 のま�
 
 ## AI エージェントのサンドボックス
 
-`common/home-mgr/agent-sandbox.nix` が bwrap でエージェントを包みます。
-`opencode` / `claude` / `codex` は **RO ベース + 機密マスク + 選択的 RW** で隔離します。
-`agy` は内蔵ターミナルサンドボックスに隔離を任せ、外側 bwrap では `/mnt/nas` だけを tmpfs で隠します。
+`common/home-mgr/agent-sandbox.nix` が `opencode` / `claude` / `codex` を bwrap で包みます。
+これらは **RO ベース + 機密マスク + 選択的 RW** で隔離します。
+`agy` は dotfiles の bwrap で包まず、内蔵ターミナルサンドボックスに隔離を任せます。`/mnt/nas` は agy の permission deny (`read_file` / `write_file`) で隠し、`/mnt/nas` 配下からの起動は拒否します。
 
 - `/` 全体を読み取り専用 (`--ro-bind`) にし、非認証の設定ファイル（git, nvim, fish, Nix プロファイルなど）は閲覧できます。
 - `/mnt`（`/mnt/nas` を含む）、`/media`、`/run`（gvfs, ssh-agent, keyring, dbus, podman など）、`/var`、`/tmp` は tmpfs で遮蔽します。`/mnt/nas` 配下からの起動も拒否します。
 - SSH 鍵、GPG、keyring、各種 CLI/クラウド認証、ブラウザプロファイル、個人用ディレクトリ（`Documents`, `Downloads`, `Pictures`, `myObsidian` など）、シェル履歴、他エージェントの認証・状態ディレクトリ（および `herdr` ソケット）を遮蔽します。
 - 書き込み可能なのは起動時のカレントディレクトリと、各エージェント自身の状態ディレクトリだけです（`opencode`: `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`、`claude`: `~/.claude`, `~/.claude.json`, `~/.cache/claude-cli-nodejs`、`codex`: `~/.codex`, `~/.local/state/codex`, `~/.cache/codex-runtimes`）。
-- `agy` は外側 bwrap で機密マスクをしないため、SSH 鍵やクラウド認証を agy 本体から読めます。内蔵サンドボックスの権限設定で制御してください。
-- `agy` の内蔵ターミナルサンドボックスを使うため、`~/.gemini/antigravity-cli/settings.json` の `enableTerminalSandbox` は `true` にマージします。
+- `agy` は外側 bwrap を持たないため、agy 本体やサンドボックス外で承認されたコマンドまでは縛れません。SSH 鍵やクラウド認証も agy 本体から読めます。
+- `~/.gemini/antigravity-cli/settings.json` に `enableTerminalSandbox: true` と `/mnt/nas` の deny ルールをマージします。
 
 - `opencode` は `--standalone` で起動し、ホストのバックグラウンドサービスには接続しません。
   さらに `service.json` を空に上書きするので、ホスト側サービスの API も叩けません。

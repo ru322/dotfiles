@@ -14,9 +14,6 @@
 #     個人用ディレクトリ（Documents, Downloads, myObsidian 等）、他エージェントの
 #     認証・状態ディレクトリを遮蔽する。
 #   - 起動時のカレントディレクトリと、エージェント自身の状態ディレクトリだけを RW にする。
-#
-# hideNas:
-#   /mnt/nas だけを隠す従来の軽量モード（必要時のフォールバック用）。
 { pkgs }:
 let
   lib = pkgs.lib;
@@ -464,27 +461,4 @@ in
     claude
     codex
     ;
-
-  hideNas =
-    pkg: bin:
-    pkgs.writeShellScriptBin bin ''
-      set -eu
-
-      # cwd が /mnt/nas 配下だと、上にマウントを被せても cwd 経由で元の
-      # ファイルに届いてしまうので、その場合は起動を拒否する。
-      case "$PWD/" in
-        /mnt/nas/*)
-          echo "${bin}: refusing to start from inside /mnt/nas (current directory: $PWD)" >&2
-          exit 1
-          ;;
-      esac
-
-      # 新しい pid / proc namespace は作らない。agy の内蔵サンドボックスが
-      # 自前で作る proc と衝突するため、ここでは /mnt/nas を覆うだけにする。
-      exec ${bwrap} \
-        --dev-bind / / \
-        --tmpfs /mnt/nas \
-        --die-with-parent \
-        -- ${pkg}/bin/${bin} "$@"
-    '';
 }
