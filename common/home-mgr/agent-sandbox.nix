@@ -137,7 +137,6 @@ let
       extraEnv ? { },
       extraBwrapSetup ? "",
       extraCmdSetup ? "",
-      disableUserns ? true,
     }:
     let
       envArgs = lib.concatMapStringsSep "\n" (
@@ -260,7 +259,7 @@ let
         --unshare-user
         --unshare-pid
         --unshare-ipc
-        ${lib.optionalString disableUserns "--disable-userns"}
+        --disable-userns
         # --new-session は制御端末から切り離すため SIGWINCH が届かず、
         # kitty などのリサイズに TUI が追従しなくなる。
         # TIOCSTI は最近のカーネルでは既定で無効 (dev.tty.legacy_tiocsti=0)。
@@ -429,10 +428,12 @@ let
         ".config/antigravity"
         ".cache/antigravity"
       ];
-      # agy のシェル実行は内蔵サンドボックス (exebox) が user namespace を
-      # 作る。外側で --disable-userns を付けると unshare が ENOSPC で失敗し、
-      # 「No space left on device」と表示される。
-      disableUserns = false;
+      # agy の内蔵ターミナルサンドボックスは、外側 bwrap が作った mount
+      # namespace 内で /proc/cpuinfo を remount できず、sandbox server が
+      # connection reset になる。隔離は外側 bwrap が担当するので内蔵側は切る。
+      extraCmdSetup = ''
+        cmd_args+=( --settings '{"enableTerminalSandbox":false}' )
+      '';
     };
 
   claude =
