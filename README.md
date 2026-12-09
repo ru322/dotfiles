@@ -61,14 +61,14 @@ NixWSL では WSL の underlay が path MTU 1280 なのに eth0 が 1360 のま�
 
 `common/home-mgr/agent-sandbox.nix` が `opencode` / `claude` / `codex` を bwrap で包みます。
 これらは **RO ベース + 機密マスク + 選択的 RW** で隔離します。
-`agy` は dotfiles の bwrap で包まず、内蔵ターミナルサンドボックスに隔離を任せます。`/mnt/nas` は agy の permission deny (`read_file` / `write_file`) で隠し、`/mnt/nas` 配下からの起動は拒否します。
+`agy` は dotfiles の bwrap で包まず、内蔵ターミナルサンドボックスと設定管理に任せます。`/mnt/nas` はワークスペース外なので内蔵サンドボックスから見えません。ハードに拒否したい場合は agy の `/permissions` で deny を追加してください。
 
 - `/` 全体を読み取り専用 (`--ro-bind`) にし、非認証の設定ファイル（git, nvim, fish, Nix プロファイルなど）は閲覧できます。
 - `/mnt`（`/mnt/nas` を含む）、`/media`、`/run`（gvfs, ssh-agent, keyring, dbus, podman など）、`/var`、`/tmp` は tmpfs で遮蔽します。`/mnt/nas` 配下からの起動も拒否します。
 - SSH 鍵、GPG、keyring、各種 CLI/クラウド認証、ブラウザプロファイル、個人用ディレクトリ（`Documents`, `Downloads`, `Pictures`, `myObsidian` など）、シェル履歴、他エージェントの認証・状態ディレクトリ（および `herdr` ソケット）を遮蔽します。
 - 書き込み可能なのは起動時のカレントディレクトリと、各エージェント自身の状態ディレクトリだけです（`opencode`: `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`、`claude`: `~/.claude`, `~/.claude.json`, `~/.cache/claude-cli-nodejs`、`codex`: `~/.codex`, `~/.local/state/codex`, `~/.cache/codex-runtimes`）。
 - `agy` は外側 bwrap を持たないため、agy 本体やサンドボックス外で承認されたコマンドまでは縛れません。SSH 鍵やクラウド認証も agy 本体から読めます。
-- `~/.gemini/antigravity-cli/settings.json` に `enableTerminalSandbox: true` と `/mnt/nas` の deny ルールをマージします。
+- `agy` の設定 (`~/.gemini/antigravity-cli/settings.json`) は dotfiles で管理せず、agy 自身に任せます。
 
 - `opencode` は `--standalone` で起動し、ホストのバックグラウンドサービスには接続しません。
   さらに `service.json` を空に上書きするので、ホスト側サービスの API も叩けません。
