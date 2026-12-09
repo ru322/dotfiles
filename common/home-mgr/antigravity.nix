@@ -21,5 +21,10 @@ in
       source = ../.gemini/skills/herdr-opencode;
       recursive = true;
     };
+    # agy の設定。agy 自身も書き換えるため force で dotfiles 側を正にする。
+    ".gemini/antigravity-cli/settings.json" = {
+      source = ../.config/antigravity-cli/settings.json;
+      force = true;
+    };
   };
 }

@@ -1,0 +1,9 @@
+{
+  "enableTerminalSandbox": true,
+  "permissions": {
+    "deny": [
+      "read_file(/mnt/nas)",
+      "write_file(/mnt/nas)"
+    ]
+  }
+}
