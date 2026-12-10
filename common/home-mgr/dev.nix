@@ -16,6 +16,7 @@
     python314
     cargo
     cloudflare-warp
+    cf
     docker-compose
     supabase-cli
     postgresql
