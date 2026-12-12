@@ -14,6 +14,7 @@
 #     個人用ディレクトリ（Documents, Downloads, myObsidian 等）、他エージェントの
 #     認証・状態ディレクトリを遮蔽する。
 #   - 起動時のカレントディレクトリと、エージェント自身の状態ディレクトリだけを RW にする。
+#   - 先頭引数に `--no-bwrap` を渡すと bwrap を通さず本体を直接起動する。
 { pkgs }:
 let
   lib = pkgs.lib;
@@ -140,9 +141,18 @@ let
         name:
         "args+=( --setenv ${lib.escapeShellArg name} ${lib.escapeShellArg extraEnv.${name}} )"
       ) (builtins.attrNames extraEnv);
+      directEnvExports = lib.concatMapStringsSep "\n" (
+        name: "export ${name}=${lib.escapeShellArg extraEnv.${name}}"
+      ) (builtins.attrNames extraEnv);
     in
     pkgs.writeShellScriptBin bin ''
       set -eu
+
+      if [ "''${1-}" = "--no-bwrap" ]; then
+        shift
+        ${directEnvExports}
+        exec ${pkg}/bin/${bin} "$@"
+      fi
 
       workspace=$(pwd -P)
 
