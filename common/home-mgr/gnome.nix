@@ -127,6 +127,7 @@ in
       color-scheme = "prefer-dark";
       cursor-size = 24;
       cursor-theme = "Afterglow-Recolored-Catppuccin-Pink";
+      enable-animations = false;
       enable-hot-corners = false;
       gtk-theme = "Colloid-Dark";
       icon-theme = "Colloid-Dark";
