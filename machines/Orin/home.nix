@@ -21,6 +21,7 @@
   };
 
   imports = [
+    ../../common/home-mgr/force-overwrite.nix
     ../../common/home-mgr/neovim.nix
     ../../common/home-mgr/dev.nix
     ../../common/home-mgr/desktop.nix

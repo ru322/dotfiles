@@ -8,6 +8,7 @@
   programs.home-manager.enable = true;
 
   imports = [
+    ../../common/home-mgr/force-overwrite.nix
     ../../common/home-mgr/neovim.nix
     ../../common/home-mgr/dev.nix
     ../../common/home-mgr/libreoffice.nix
