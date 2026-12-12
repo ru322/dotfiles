@@ -33,15 +33,9 @@ in
   # Bootloader.
   boot.loader = {
     efi.canTouchEfiVariables = true;
-    systemd-boot.enable = false;
-    grub = {
+    systemd-boot = {
       enable = true;
-      device = "nodev";
-      efiSupport = true;
-      useOSProber = true;
-      # Avoid GRUB 2.14 shim_lock verifier rejecting unsigned modules/kernels
-      # when booting grubx64.efi directly without shim.
-      extraGrubInstallArgs = [ "--disable-shim-lock" ];
+      edk2-uefi-shell.enable = true;
     };
   };
 
