@@ -139,6 +139,24 @@ in
     #media-session.enable = true;
   };
 
+  # Front panel mic causes false-positive detection on the unused front
+  # headphone jack (Node 0x1b), making ALC897 Auto-Mute silence the rear 3.5mm
+  # Line Out (Node 0x14). Disable Node 0x1b while keeping Front Mic (Node 0x19).
+  # Pass the patch to all HDA slots so card probe order changes do not matter;
+  # [codec] restricts it to ALC897.
+  hardware.firmware = [
+    (pkgs.writeTextDir "lib/firmware/alc897-alice.fw" ''
+      [codec]
+      0x10ec0897 0x14629d77 0
+
+      [pincfg]
+      0x1b 0x411111f0
+    '')
+  ];
+  boot.extraModprobeConfig = ''
+    options snd-hda-intel patch=alc897-alice.fw,alc897-alice.fw,alc897-alice.fw
+  '';
+
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
