@@ -39,6 +39,9 @@ in
       device = "nodev";
       efiSupport = true;
       useOSProber = true;
+      # Avoid GRUB 2.14 shim_lock verifier rejecting unsigned modules/kernels
+      # when booting grubx64.efi directly without shim.
+      extraGrubInstallArgs = [ "--disable-shim-lock" ];
     };
   };
 
