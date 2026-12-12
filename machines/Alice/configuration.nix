@@ -31,8 +31,16 @@ in
   i18n.inputMethod.fcitx5.waylandFrontend = false;
 
   # Bootloader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader = {
+    efi.canTouchEfiVariables = true;
+    systemd-boot.enable = false;
+    grub = {
+      enable = true;
+      device = "nodev";
+      efiSupport = true;
+      useOSProber = true;
+    };
+  };
 
   # Keep the classic OpenSSH agent (keys added by ssh-add survive across
   # sessions); GNOME's gcr agent would otherwise be installed as the only
