@@ -35,7 +35,7 @@ in
     efi.canTouchEfiVariables = true;
     systemd-boot = {
       enable = true;
-      edk2-uefi-shell.enable = true;
+      windows."11".efiDeviceHandle = "HD0b";
     };
   };
 
