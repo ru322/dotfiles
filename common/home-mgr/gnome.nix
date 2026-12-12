@@ -156,6 +156,10 @@ in
       picture-uri = wallpaperUri;
     };
 
+    "org/gnome/desktop/session" = {
+      idle-delay = lib.mkDefault (lib.hm.gvariant.mkUint32 0);
+    };
+
     "org/gnome/desktop/wm/preferences" = {
       button-layout = "appmenu:minimize,maximize,close";
     };
