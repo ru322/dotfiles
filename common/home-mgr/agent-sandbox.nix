@@ -393,8 +393,10 @@ let
       extraBwrapSetup = ''
         exec {state_service_fd}<<< '{}'
         args+=( --perms 0600 --bind-data "$state_service_fd" "$HOME/.local/state/opencode/service.json" )
-        exec {config_service_fd}<<< '{}'
-        args+=( --perms 0600 --ro-bind-data "$config_service_fd" "$HOME/.config/opencode/service.json" )
+        if [ -f "$HOME/.config/opencode/service.json" ]; then
+          exec {config_service_fd}<<< '{}'
+          args+=( --perms 0600 --ro-bind-data "$config_service_fd" "$HOME/.config/opencode/service.json" )
+        fi
       '';
       # OpenCode V2 は既定で共有バックグラウンドサービスに接続する。ホスト側で
       # 既にサービスが動いているとツールがサンドボックスの外で実行されてしまう
