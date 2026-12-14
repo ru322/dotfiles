@@ -30,5 +30,6 @@
     spotify-player
     zed-editor
     thorium-reader
+    google-chrome
   ];
 }
