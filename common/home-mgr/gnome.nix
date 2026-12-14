@@ -226,6 +226,8 @@ in
       ];
     };
 
+    "org/gnome/shell/app-switcher".current-workspace-only = true;
+
     "org/gnome/shell/keybindings" = {
       # Do not launch or focus pinned applications with Super+1 through Super+9.
       switch-to-application-1 = [ ];
