@@ -39,6 +39,10 @@
       url = "github:ru322/karukan/ru322/work";
       flake = false;
     };
+    yuki = {
+      url = "git+ssh://git@github.com/ru322/yuki.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs = inputs: {
     packages.x86_64-linux.fcitx5-karukan =

@@ -295,7 +295,8 @@
         "nix-hazkey": "nix-hazkey",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_2",
-        "vscode-server": "vscode-server"
+        "vscode-server": "vscode-server",
+        "yuki": "yuki"
       }
     },
     "systems": {
@@ -329,6 +330,26 @@
         "owner": "nix-community",
         "repo": "nixos-vscode-server",
         "type": "github"
+      }
+    },
+    "yuki": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797308093,
+        "narHash": "sha256-zxmsk4qtalakZlTWZJI+hBoYzdY/iA9mMwN7ymZARbw=",
+        "ref": "refs/heads/main",
+        "rev": "827139931955d546735fddc5ef59fdd7c7f82315",
+        "revCount": 18,
+        "type": "git",
+        "url": "ssh://git@github.com/ru322/yuki.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/ru322/yuki.git"
       }
     }
   },
