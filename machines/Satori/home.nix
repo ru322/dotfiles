@@ -42,6 +42,7 @@
     ../../common/home-mgr/antigravity.nix
     ../../common/home-mgr/herdr.nix
     ../../common/home-mgr/t3code.nix
+    ../../common/home-mgr/yuki.nix
     ../../common/home-mgr/matlab.nix
     ../../common/home-mgr/music.nix
     ../../common/home-mgr/steam-run.nix
