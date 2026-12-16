@@ -145,7 +145,7 @@
         };
         modules = [
           inputs.vscode-server.nixosModules.default
-          ./common/nixos/karukan.nix
+          ./common/nixos/fcitx5.nix
           ./machines/Alice/configuration.nix
         ];
       };
@@ -164,7 +164,7 @@
         };
         modules = [
           inputs.vscode-server.nixosModules.default
-          ./common/nixos/karukan.nix
+          ./common/nixos/fcitx5.nix
           ./machines/Satori/configuration.nix
         ];
       };
