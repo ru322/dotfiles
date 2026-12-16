@@ -1,4 +1,9 @@
-{ ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   programs.ssh = {
     enable = true;
@@ -39,4 +44,13 @@
         ForwardAgent yes
     '';
   };
+
+  # OpenSSH rejects ~/.ssh/config when it is a symlink into /nix/store inside a
+  # user namespace (e.g. Lutris/Steam FHS bwrap), where root-owned store files
+  # appear as nobody (65534). Install a regular 0600 copy owned by the user.
+  home.file.".ssh/config".enable = false;
+  home.activation.sshConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${pkgs.coreutils}/bin/install -d -m 700 "$HOME/.ssh"
+    run ${pkgs.coreutils}/bin/install -m 600 ${lib.escapeShellArg "${config.home.file.".ssh/config".source}"} "$HOME/.ssh/config"
+  '';
 }
