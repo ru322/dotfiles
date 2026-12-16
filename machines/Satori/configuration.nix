@@ -21,6 +21,7 @@ in
     ../../common/nixos/nixos-vscode-server.nix
     ../../common/nixos/tailscale.nix
     ../../common/nixos/steam.nix
+    ../../common/nixos/gaming.nix
     ../../common/nixos/gvfs.nix
     ../../common/nixos/podman.nix
     ./agent-keepawake.nix

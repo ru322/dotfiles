@@ -32,6 +32,7 @@
     ../../common/home-mgr/mozc.nix
     ../../common/home-mgr/discord.nix
     ../../common/home-mgr/steam.nix
+    ../../common/home-mgr/gaming.nix
     ../../common/home-mgr/minecraft.nix
     ../../common/home-mgr/gimp.nix
     ../../common/home-mgr/obsidian.nix
