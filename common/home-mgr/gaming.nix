@@ -1,18 +1,21 @@
 { pkgs, ... }:
-let
-  lutrisWithDeps = pkgs.lutris.override {
-    extraPkgs =
-      p: with p; [
-        gamescope
-        umu-launcher
-        wineWow64Packages.stagingFull
-        winetricks
-      ];
-  };
-in
 {
+  programs.lutris = {
+    enable = true;
+    extraPackages = with pkgs; [
+      gamescope
+      umu-launcher
+      winetricks
+    ];
+    protonPackages = with pkgs; [
+      proton-ge-bin
+    ];
+    winePackages = with pkgs; [
+      wineWow64Packages.stagingFull
+    ];
+  };
+
   home.packages = with pkgs; [
-    lutrisWithDeps
     protontricks
     umu-launcher
     unar
