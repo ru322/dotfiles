@@ -216,6 +216,7 @@ in
         "dash-to-dock@micxgx.gmail.com"
         "clipboard-indicator@tudmotu.com"
         "blur-my-shell@aunetx"
+        "runcat@kolesnikov.se"
       ];
       favorite-apps = [
         "firefox.desktop"
@@ -284,5 +285,6 @@ in
     gnomeExtensions.dash-to-dock
     gnomeExtensions.clipboard-indicator
     gnomeExtensions.blur-my-shell
+    gnomeExtensions.runcat
   ];
 }
