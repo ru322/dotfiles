@@ -148,8 +148,7 @@ in
       tap-and-drag = true;
       disable-while-typing = true;
       accel-profile = "flat";
-      # Disable the touchpad while an external pointing device is connected.
-      send-events = "disabled-on-external-mouse";
+      send-events = "enabled";
     };
 
     "org/gnome/desktop/screensaver" = {
