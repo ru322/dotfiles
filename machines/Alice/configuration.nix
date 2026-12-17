@@ -75,6 +75,7 @@ in
     modesetting.enable = true;
     open = true;
     nvidiaSettings = true;
+    powerManagement.enable = true;
   };
   boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
 
