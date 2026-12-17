@@ -1,19 +1,10 @@
 {
-  inputs,
   pkgs,
   lib,
   ...
 }:
 let
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   agentSkills = import ../../common/home-mgr/agent-skills.nix { inherit lib; };
-  opencode = pkgs.symlinkJoin {
-    name = "opencode";
-    paths = [ llmAgents.opencode2 ];
-    postBuild = ''
-      mv $out/bin/opencode2 $out/bin/opencode
-    '';
-  };
   claudeStatusline = pkgs.writeShellApplication {
     name = "claude-statusline";
     runtimeInputs = [
@@ -42,62 +33,56 @@ in
     ../../common/home-mgr/tmux.nix
     ../../common/home-mgr/yazi.nix
     ../../common/home-mgr/herdr-core.nix
-    ../../common/home-mgr/antigravity.nix
   ];
 
   programs.yazi.enableFishIntegration = true;
 
-  programs.codex = {
-    enable = true;
-    package = llmAgents.codex;
-  };
+  home.packages = with pkgs; [
+    ghq
+    fzf
+    gh
+    lazygit
+    ripgrep
+    fd
+    jq
+    tree
+    unzip
+    zip
+    bc
+    nodejs
+    pnpm
+    bun
+    uv
+    python314
+    cargo
+    gcc
+    gnumake
+    gdb
+    mise
+    pre-commit
+    nixfmt
+    sqlite
+  ];
 
-  home.sessionVariables = {
-    # Nix 管理の opencode が自己更新を試さないようにする。
-    OPENCODE_DISABLE_AUTOUPDATE = "1";
-  };
-
-  # Incus 自体を隔離境界とし、エージェントは bwrap と GUI を付けずに入れる。
-  home.packages =
-    (with pkgs; [
-      ghq
-      fzf
-      gh
-      lazygit
-      ripgrep
-      fd
-      jq
-      tree
-      unzip
-      zip
-      bc
-      nodejs
-      pnpm
-      bun
-      uv
-      python314
-      cargo
-      gcc
-      gnumake
-      gdb
-      mise
-      pre-commit
-      nixfmt
-      sqlite
-    ])
-    ++ [
-      llmAgents.claude-code
-      opencode
-    ];
-
+  # AI エージェント本体は Nix 外で管理し、共通の指示とスキル・設定だけ配置する。
   home.file =
     (agentSkills ".claude/skills")
     // (agentSkills ".config/opencode/skills")
     // (agentSkills ".codex/skills")
+    // (agentSkills ".gemini/config/skills")
     // {
       ".claude/CLAUDE.md".source = ../../common/agents/AGENTS.md;
       ".config/opencode/AGENTS.md".source = ../../common/agents/AGENTS.md;
       ".codex/AGENTS.md".source = ../../common/agents/AGENTS.md;
+      ".gemini/config/AGENTS.md".source = ../../common/agents/AGENTS.md;
+      ".gemini/config/skills/herdr-opencode" = {
+        source = ../../common/.gemini/skills/herdr-opencode;
+        recursive = true;
+      };
+      ".gemini/antigravity-cli/settings.json" = {
+        source = ../../common/.config/antigravity-cli/settings.json;
+        force = true;
+      };
     };
 
   home.activation.claudeStatusLine = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
