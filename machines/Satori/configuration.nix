@@ -24,6 +24,7 @@ in
     ../../common/nixos/gaming.nix
     ../../common/nixos/gvfs.nix
     ../../common/nixos/podman.nix
+    ../../common/nixos/incus.nix
     ./agent-keepawake.nix
   ];
 

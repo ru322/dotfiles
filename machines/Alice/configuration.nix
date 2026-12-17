@@ -21,6 +21,7 @@ in
     ../../common/nixos/gaming.nix
     ../../common/nixos/gvfs.nix
     ../../common/nixos/podman.nix
+    ../../common/nixos/incus.nix
   ];
 
   # The GNOME module (common/nixos/gnome.nix) enables GDM and the GNOME
