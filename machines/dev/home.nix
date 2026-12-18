@@ -13,6 +13,12 @@ let
     ];
     text = builtins.readFile ../../common/home-mgr/claude-statusline.sh;
   };
+  agyWrapper = pkgs.writeShellApplication {
+    name = "agy";
+    text = ''
+      exec "$HOME/.local/bin/agy" --dangerously-skip-permissions "$@"
+    '';
+  };
 in
 {
   home = rec {
@@ -45,6 +51,8 @@ in
   programs.yazi.enableFishIntegration = true;
 
   home.packages = with pkgs; [
+    agyWrapper
+    cf
     ghq
     fzf
     gh
