@@ -95,8 +95,34 @@ in
       [ -L "$f" ] && rm -f "$f"
       [ -s "$f" ] || printf '{}\n' > "$f"
       tmp="$(mktemp)"
-      ${pkgs.jq}/bin/jq --arg home "$HOME" --slurpfile base ${../../common/.config/antigravity-cli/settings.json} \
-        '($base[0] | .permissions.allow |= map(gsub("/home/koyama"; $home))) as $b | . * $b' \
+      ${pkgs.jq}/bin/jq \
+        'del(.permissions) * {
+          enableTerminalSandbox: false,
+          toolPermission: "always-proceed",
+          allowNonWorkspaceAccess: true,
+          agentMode: "accept-edits",
+          artifactReviewPolicy: "always-proceed"
+        }' \
+        "$f" > "$tmp"
+      chmod 600 "$tmp"
+      mv "$tmp" "$f"
+    fi
+  '';
+
+  home.activation.opencodeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.config/opencode/opencode.json"
+    $DRY_RUN_CMD mkdir -p "$HOME/.config/opencode"
+    if [ -z "''${DRY_RUN_CMD:-}" ]; then
+      [ -L "$f" ] && rm -f "$f"
+      [ -s "$f" ] || printf '{}\n' > "$f"
+      tmp="$(mktemp)"
+      ${pkgs.jq}/bin/jq \
+        '. * {
+          "$schema": "https://opencode.ai/config.json",
+          permissions: [
+            { action: "*", resource: "*", effect: "allow" }
+          ]
+        }' \
         "$f" > "$tmp"
       chmod 600 "$tmp"
       mv "$tmp" "$f"
