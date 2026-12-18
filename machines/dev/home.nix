@@ -36,7 +36,11 @@ in
   ];
 
   programs.fish.shellInit = ''
-    fish_add_path --prepend /nix/var/nix/profiles/default/bin "$HOME/.nix-profile/bin"
+    fish_add_path --prepend \
+      /nix/var/nix/profiles/default/bin \
+      "$HOME/.nix-profile/bin" \
+      "$HOME/.local/bin" \
+      "$HOME/.opencode/bin"
   '';
   programs.yazi.enableFishIntegration = true;
 
