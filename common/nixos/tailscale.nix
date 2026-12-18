@@ -12,6 +12,7 @@ in
     useRoutingFeatures = "client";
     extraSetFlags = [
       "--accept-routes=true"
+      "--exit-node-allow-lan-access=true"
       "--operator=${tailscaleUser}"
     ];
   };
