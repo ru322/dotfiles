@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   tailscaleUser =
     if (config.wsl.enable or false) then
@@ -20,6 +20,18 @@ in
     enable = true;
     trustedInterfaces = [ "tailscale0" ];
     allowedUDPPorts = [ config.services.tailscale.port ];
+  };
+
+  # Clamp TCP MSS for forwarded traffic egressing via tailscale0 (MTU 1280) so
+  # Incus VMs/containers with MTU 1500 do not stall on large responses.
+  networking.nftables.tables.tailscale-mss = lib.mkIf config.networking.nftables.enable {
+    family = "inet";
+    content = ''
+      chain forward {
+        type filter hook forward priority mangle; policy accept;
+        oifname "tailscale0" tcp flags syn / syn,rst tcp option maxseg size set rt mtu
+      }
+    '';
   };
 
   # On Linux, Taildrop files are staged in tailscaled's root-only inbox
