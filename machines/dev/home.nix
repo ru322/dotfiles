@@ -86,11 +86,22 @@ in
         source = ../../common/.gemini/skills/herdr-opencode;
         recursive = true;
       };
-      ".gemini/antigravity-cli/settings.json" = {
-        source = ../../common/.config/antigravity-cli/settings.json;
-        force = true;
-      };
     };
+
+  home.activation.antigravitySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.gemini/antigravity-cli/settings.json"
+    $DRY_RUN_CMD mkdir -p "$HOME/.gemini/antigravity-cli"
+    if [ -z "''${DRY_RUN_CMD:-}" ]; then
+      [ -L "$f" ] && rm -f "$f"
+      [ -s "$f" ] || printf '{}\n' > "$f"
+      tmp="$(mktemp)"
+      ${pkgs.jq}/bin/jq --arg home "$HOME" --slurpfile base ${../../common/.config/antigravity-cli/settings.json} \
+        '($base[0] | .permissions.allow |= map(gsub("/home/koyama"; $home))) as $b | . * $b' \
+        "$f" > "$tmp"
+      chmod 600 "$tmp"
+      mv "$tmp" "$f"
+    fi
+  '';
 
   home.activation.claudeStatusLine = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     f="$HOME/.claude/settings.json"
