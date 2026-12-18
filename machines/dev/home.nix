@@ -16,7 +16,7 @@ let
 in
 {
   home = rec {
-    username = "koyama";
+    username = "dev";
     homeDirectory = "/home/${username}";
     stateVersion = "22.11";
   };
@@ -35,6 +35,9 @@ in
     ../../common/home-mgr/herdr-core.nix
   ];
 
+  programs.fish.shellInit = ''
+    fish_add_path --prepend /nix/var/nix/profiles/default/bin "$HOME/.nix-profile/bin"
+  '';
   programs.yazi.enableFishIntegration = true;
 
   home.packages = with pkgs; [
