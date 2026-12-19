@@ -1,5 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "deepseek",
+  "defaultModel": "deepseek-flash",
   "theme": "system",
   "quietStartup": "header",
   "collapseChangelog": true,
