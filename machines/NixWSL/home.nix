@@ -24,6 +24,7 @@
     ../../common/home-mgr/codex.nix
     ../../common/home-mgr/claude.nix
     ../../common/home-mgr/antigravity.nix
+    ../../common/home-mgr/pi.nix
     ../../common/home-mgr/herdr-core.nix
     ../../common/home-mgr/t3code.nix
   ];

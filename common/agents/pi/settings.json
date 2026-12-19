@@ -1,0 +1,21 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "theme": "system",
+  "quietStartup": "header",
+  "collapseChangelog": true,
+  "steeringMode": "all",
+  "followUpMode": "all",
+  "defaultTools": [
+    "+grep",
+    "+find",
+    "+ls"
+  ],
+  "packages": [
+    "npm:pi-web-access",
+    "npm:pi-checkpoints",
+    "npm:@tintinweb/pi-subagents",
+    "npm:pi-context-bar",
+    "npm:pi-polish",
+    "npm:pi-background"
+  ]
+}

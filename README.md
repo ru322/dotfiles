@@ -75,7 +75,7 @@ NixWSL では WSL の underlay が path MTU 1280 なのに eth0 が 1360 のま�
 
 - `opencode` は `--standalone` で起動し、ホストのバックグラウンドサービスには接続しません。
   さらに `service.json` を空に上書きするので、ホスト側サービスの API も叩けません。
-- 追加で許可したいパスや環境変数は `codex.nix` / `claude.nix` の各プリセットに
+- 追加で許可したいパスや環境変数は `codex.nix` / `claude.nix` / `pi.nix` の各プリセットに
   `extraWritable`, `extraReadOnly`, `passEnv` を渡して調整します。
 - TUI のタブは `OPENCODE_CLI_CONFIG_CONTENT` で無効化しています (`tabs.mode: "off"`)。
   グローバルの `~/.config/opencode/cli.json` は変更しません。

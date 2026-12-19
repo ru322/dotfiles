@@ -41,6 +41,7 @@
     ../../common/home-mgr/kitty.nix
     ../../common/home-mgr/claude.nix
     ../../common/home-mgr/antigravity.nix
+    ../../common/home-mgr/pi.nix
     ../../common/home-mgr/herdr.nix
     ../../common/home-mgr/t3code.nix
     ../../common/home-mgr/yuki.nix
