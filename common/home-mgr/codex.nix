@@ -10,6 +10,19 @@ let
       mv $out/bin/opencode2 $out/bin/opencode
     '';
   };
+  piSettings = {
+    "$schema" = "https://pi.dev/schemas/settings.schema.json";
+    theme = "system";
+    quietStartup = "header";
+    collapseChangelog = true;
+    steeringMode = "all";
+    followUpMode = "all";
+    defaultTools = [
+      "+grep"
+      "+find"
+      "+ls"
+    ];
+  };
 in
 {
   # OpenCode / Codex / pi で共有するグローバル指示とスキル。
@@ -36,4 +49,24 @@ in
     (sandbox.pi { pkg = llmAgents.pi; })
     pkgs.bubblewrap
   ];
+
+  # settings.json は pi 自身も /settings や pi install で書き換えるため symlink にせず、
+  # dotfiles 側の基本キーだけを jq でマージする。
+  home.activation.piSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    settings="$HOME/.pi/agent/settings.json"
+    $DRY_RUN_CMD mkdir -p "$(dirname "$settings")"
+    if [ -z "''${DRY_RUN_CMD:-}" ]; then
+      if [ ! -s "$settings" ]; then
+        printf '{}\n' > "$settings"
+      fi
+      tmp="$(mktemp)"
+      if ${pkgs.jq}/bin/jq --argjson base ${lib.escapeShellArg (builtins.toJSON piSettings)} \
+        '. * $base' "$settings" > "$tmp"; then
+        chmod 644 "$tmp"
+        mv "$tmp" "$settings"
+      else
+        rm -f "$tmp"
+      fi
+    fi
+  '';
 }
