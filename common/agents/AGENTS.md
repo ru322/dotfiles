@@ -1,6 +1,6 @@
 # 共通エージェント指示
 
-このファイルは OpenCode / Codex / Claude Code / Antigravity で共有するグローバル指示です。
+このファイルは OpenCode / Codex / Claude Code / Antigravity / pi で共有するグローバル指示です。
 プロジェクト固有の指示は、各リポジトリの `AGENTS.md` / `CLAUDE.md` に書いてください。
 
 ## 応答
@@ -16,8 +16,7 @@
 - コミットには、そのタスクで変更したファイルだけを含める。
   ユーザーの関係ない未コミット変更をステージしない。
 - main ブランチへ直接コミットしない。明示的に指示された場合を除き、
-<<<<<<< HEAD
-  フィーチャーブランチを使う。ただし既にブランチが切られている場合はそのブランチにコミットする
+  フィーチャーブランチを使う。ただし既にブランチが切られている場合はそのブランチにコミットする。
 - プッシュ、タグ作成、履歴の書き換え、PR の作成・マージは原則ユーザー自身が行う。
   エージェントは実行も提案もしない。
   ただし、`ru322` / `tuatmcc` 配下のリポジトリでは、`git push`（`gh` 経由を含む）と
@@ -65,10 +64,12 @@
 ## 開発環境
 
 - このマシンは NixOS + Home Manager。設定は dotfiles リポジトリで管理する。
-- プロジェクトに `flake.nix` があれば、direnv または `nix develop -c` でその devShell を使ってビルド・検証する。
+- プロジェクトに `flake.nix` があるときは、devShell のツールでビルド・検証する。
+  サンドボックス内で `nix` や `direnv` が使えないときは、ホスト側で `nix develop` 済みのシェルから起動するか、`--with-nix` 付きでの起動を案内する。
 - GitHub の調査・操作は `gh`、Cloudflare の調査・操作は `wrangler` ではなく公式 CLI の `cf` を優先して使い、推測で案内する前に実態を確認する。
+  サンドボックスで認証が遮蔽されているときは迂回せず、必要な起動オプション（`gh` は `--with-gh`）や不足権限を伝える。
 - コマンドが見つからないときは、グローバルにインストールしない。
-  `direnv exec .`、`,` (comma)、`nix run`、`nix shell` の順で解決する。
+  `nix` が使える環境では `direnv exec .`、`,` (comma)、`nix run`、`nix shell` の順で解決し、使えないサンドボックスでは不足コマンドを報告する。
   詳細は `missing-tools` スキルに従う。
 - 新しく `flake.nix` を作るときは、`.envrc` と `.direnv/` を `.gitignore` に入れる。
 - `home-manager switch` や `nixos-rebuild` はユーザーの作業。エージェントは勝手に実行しない。

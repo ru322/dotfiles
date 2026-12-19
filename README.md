@@ -33,53 +33,54 @@ NixWSL では WSL の underlay が path MTU 1280 なのに eth0 が 1360 のま�
 
 ## AI エージェント共通の指示
 
-`common/agents/AGENTS.md` を OpenCode / Codex / Claude Code / Antigravity のグローバル指示として
-共有しています。Home Manager が次の 4 か所に同じファイルを配置します。
+`common/agents/AGENTS.md` を OpenCode / Codex / Claude Code / Antigravity / pi のグローバル指示として
+共有しています。Home Manager が次の 5 か所に同じファイルを配置します。
 
 - `~/.config/opencode/AGENTS.md` (OpenCode)
 - `~/.codex/AGENTS.md` (Codex)
 - `~/.claude/CLAUDE.md` (Claude Code)
 - `~/.gemini/config/AGENTS.md` (Antigravity)
+- `~/.pi/agent/AGENTS.md` (pi)
 
 プロジェクト固有の指示は各リポジトリの `AGENTS.md` に書きます。OpenCode は
 `AGENTS.md` が無いディレクトリでは `CLAUDE.md` を読むため、両方を置く必要はありません。
 
 ## AI エージェント共通のスキル
 
-`common/agents/skills/<name>/SKILL.md` を 4 ツールで共有します。
-`common/home-mgr/agent-skills.nix` がディレクトリを自動検出し、次の 4 か所にリンクします。
+`common/agents/skills/<name>/SKILL.md` を 5 ツールで共有します。
+`common/home-mgr/agent-skills.nix` がディレクトリを自動検出し、次の 5 か所にリンクします。
 
 - `~/.config/opencode/skills/<name>` (OpenCode)
 - `~/.claude/skills/<name>` (Claude Code)
 - `~/.codex/skills/<name>` (Codex)
 - `~/.gemini/config/skills/<name>` (Antigravity)
+- `~/.pi/agent/skills/<name>` (pi)
 
 スキルの追加は `common/agents/skills/README.md` と `self-add-skill` スキルを参照してください。
 外部から取り込んだスキルの出典も同じ README に記録しています。
 
 ## AI エージェントのサンドボックス
 
-`common/home-mgr/agent-sandbox.nix` が `opencode` / `claude` / `codex` を bwrap で包みます。
-これらは **RO ベース + 機密マスク + 選択的 RW** で隔離します。
+`common/home-mgr/agent-sandbox.nix` が `opencode` / `claude` / `codex` / `pi` を bwrap で包みます。
+これらはホワイトリスト方式（空の `/`・空の `$HOME` から許可パスのみバインド）で隔離します。
 `agy` は dotfiles の bwrap で包まず、内蔵ターミナルサンドボックスに任せます。`common/.config/antigravity-cli/settings.json` の内容（`/mnt/nas` の deny 等）を activation 時に `~/.gemini/antigravity-cli/settings.json` へマージします。
 
-- `/` 全体を読み取り専用 (`--ro-bind`) にし、非認証の設定ファイル（git, nvim, fish, Nix プロファイルなど）は閲覧できます。
-- `/mnt`（`/mnt/nas` を含む）、`/media`、`/run`（gvfs, ssh-agent, keyring, dbus, podman など）、`/var`、`/tmp` は tmpfs で遮蔽します。`/mnt/nas` 配下からの起動も拒否します。
-- SSH 鍵、GPG、keyring、各種 CLI/クラウド認証、ブラウザプロファイル、個人用ディレクトリ（`Documents`, `Downloads`, `Pictures`, `myObsidian` など）、シェル履歴、他エージェントの認証・状態ディレクトリ（および `herdr` ソケット）を遮蔽します。
-- 書き込み可能なのは起動時のカレントディレクトリと、各エージェント自身の状態ディレクトリだけです（`opencode`: `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`、`claude`: `~/.claude`, `~/.claude.json`, `~/.cache/claude-cli-nodejs`、`codex`: `~/.codex`, `~/.local/state/codex`, `~/.cache/codex-runtimes`）。
+- ルートは空の tmpfs を土台にし、OS 実行基盤（`/nix/store`, `/nix/var/nix/profiles`, `/bin`, `/usr`, `/lib`, `/lib64`, `/run/current-system`, `/etc`）だけを RO で公開します。
+- `$HOME` も空の揮発 tmpfs にし、`~/.nix-profile` や `~/.config/git/config` 等の最小限の RO パスだけを生やします。別リポジトリや SSH 鍵、各種 CLI/クラウド認証、個人ディレクトリ、他エージェントの状態はデフォルトで不可視です。
+- 書き込み可能なのは起動時のカレントディレクトリと、各エージェント自身の状態ディレクトリだけです（`opencode`: `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`、`claude`: `~/.claude`, `~/.claude.json`, `~/.cache/claude-cli-nodejs`、`codex`: `~/.codex`, `~/.local/state/codex`, `~/.cache/codex-runtimes`、`pi`: `~/.pi`）。`opencode` は `~/.config/opencode` も RO で公開します。
+- 環境変数は `--clearenv` で一度落とし、端末・NixOS 基盤・ホスト側 `nix develop` のビルド用変数だけをホワイトリスト転送します。
+- 先頭オプションで動作を切り替えられます（`--with-gh`: `GH_TOKEN` を一時付与、`--with-nix`: `nix-daemon` ソケットと `direnv` 許可リストをバインド、`--pass-env NAME`: 指定環境変数を追加転送、`--no-bwrap`: サンドボックスなしで起動）。
 - `agy` は外側 bwrap を持たないため、agy 本体やサンドボックス外で承認されたコマンドまでは縛れません。SSH 鍵やクラウド認証も agy 本体から読めます。
 - agy の `settings.json` は実ファイルとして管理し、`home-manager switch` 時に `enableTerminalSandbox` と `permissions` を `common/.config/antigravity-cli/settings.json` から上書きマージします（ログイン情報や `/config` の他項目は保持されます）。
 
 - `opencode` は `--standalone` で起動し、ホストのバックグラウンドサービスには接続しません。
   さらに `service.json` を空に上書きするので、ホスト側サービスの API も叩けません。
-- 追加で許可・遮蔽したいパスは `codex.nix` / `claude.nix` の
-  `sandbox.opencode` / `sandbox.claude` / `sandbox.codex` に
-  `extraWritable`, `extraReadOnly`, `extraMasked`, `unmasked` を渡して調整します。
+- 追加で許可したいパスや環境変数は `codex.nix` / `claude.nix` の各プリセットに
+  `extraWritable`, `extraReadOnly`, `passEnv` を渡して調整します。
 - TUI のタブは `OPENCODE_CLI_CONFIG_CONTENT` で無効化しています (`tabs.mode: "off"`)。
   グローバルの `~/.config/opencode/cli.json` は変更しません。
-- `opencode` / `claude` / `codex` では SSH 鍵が見えないため、`git push` はサンドボックス外で行います。
-- `gh` はホストでログイン済みのトークン (`gh auth token`) を `GH_TOKEN` として
-  サンドボックスへ渡すので、`~/.config/gh` を遮蔽していてもそのまま使えます。
+- 既定では SSH 鍵も `GH_TOKEN` も渡さないため、`gh` が必要なときだけ `--with-gh` 付きで起動します。
+- ホスト側で `nix develop` 済みのシェルから起動すれば devShell のツールはそのまま使えます。サンドボックス内で新たに `nix` コマンドを叩く場合だけ `--with-nix` を付けます。
 - WSL で `/etc/resolv.conf` が `/mnt/wsl/resolv.conf` へのシンボリックリンクの
   場合も、DNS 設定だけは読み取り専用で戻すので名前解決できます。
 - ネットワークは隔離していません (モデル API に接続するため)。

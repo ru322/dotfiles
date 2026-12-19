@@ -11,12 +11,12 @@ let
 in
 {
     home.packages = [
-        # RO ベース + 機密マスク + 選択的 RW で隔離する。
+        # ホワイトリスト方式の bwrap で隔離する。
         (sandbox.claude { pkg = llmAgents.claude-code; })
         llmAgents.claude-desktop
     ];
 
-    # OpenCode / Codex と共通のグローバル指示とスキル。
+    # OpenCode / Codex / Antigravity / pi と共通のグローバル指示とスキル。
     home.file =
       (agentSkills ".claude/skills")
       // {

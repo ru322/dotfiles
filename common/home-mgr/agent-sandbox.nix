@@ -1,127 +1,95 @@
-# AI コーディングエージェント用の bwrap ラッパー。
+# AI コーディングエージェント用の bwrap ラッパー（ホワイトリスト方式）。
 #
-# エージェントは koyama と同じ uid で動くので、ファイル権限ではアプリ単位の
-# 制限ができない。代わりに mount namespace を作り、ルートを基本 RO にした上で
-# /mnt/nas や認証系・プライベートパスを遮蔽し、ワークスペースとエージェント自身の
-# 状態ディレクトリだけを選択的に RW で公開する。
+# 空のルートと空の $HOME から組み立て、OS 実行基盤（RO）、ワークスペース（RW）、
+# エージェント自身の状態ディレクトリ（RW）だけを公開する。環境変数も --clearenv
+# の上でホワイトリスト転送する。
 #
-# workspace (およびプリセット opencode / claude / codex):
-#   RO ベース + 機密マスク + 選択的 RW モード。
-#   - `/` を `--ro-bind` で読み取り専用にする（非認証の config 類は閲覧可）。
-#   - `/mnt`（`/mnt/nas` を含む）, `/media`, `/run`（gvfs, ssh-agent, keyring,
-#     dbus, podman 等）, `/var`, `/tmp`, `/root`, `/boot`, `/srv` は tmpfs で遮蔽。
-#   - SSH 鍵、GPG、keyring、各種 CLI/クラウド認証、ブラウザプロファイル、シェル履歴、
-#     個人用ディレクトリ（Documents, Downloads, myObsidian 等）、他エージェントの
-#     認証・状態ディレクトリを遮蔽する。
-#   - 起動時のカレントディレクトリと、エージェント自身の状態ディレクトリだけを RW にする。
-#   - 先頭引数に `--no-bwrap` を渡すと bwrap を通さず本体を直接起動する。
+# 先頭オプション:
+#   --no-bwrap       サンドボックスを使わず本体を直接起動する
+#   --with-gh        ホストの gh auth token を GH_TOKEN として渡す
+#   --with-nix       nix-daemon ソケットと direnv 許可リストをバインドする
+#   --pass-env NAME  ホストの環境変数 NAME を追加で転送する（複数回指定可）
 { pkgs }:
 let
   lib = pkgs.lib;
   bwrap = "${pkgs.bubblewrap}/bin/bwrap";
   coreutils = pkgs.coreutils;
-  emptyFile = pkgs.writeText "agent-sandbox-empty" "";
 
-  # デフォルトで遮蔽する $HOME 配下の認証・機密・プライベートパス。
-  # ディレクトリは 0000 の空 tmpfs、ファイルは空の RO ファイルで覆う。
-  # エージェント自身の stateDirs / stateFiles に含まれるパスは自動的に除外される。
-  defaultHomeMasked = [
-    # 鍵・証明書・キーリング・Git/netrc 認証
-    ".ssh"
-    ".gnupg"
-    ".pki"
-    ".password-store"
-    ".local/share/keyrings"
-    ".local/share/kwalletd"
-    ".local/share/pki"
-    ".netrc"
-    ".git-credentials"
-    ".config/git/credentials"
-    ".pulse-cookie"
+  defaultPassEnv = [
+    # 基本・端末
+    "HOME"
+    "USER"
+    "LOGNAME"
+    "SHELL"
+    "PATH"
+    "TERM"
+    "COLORTERM"
+    "TERM_PROGRAM"
+    "TERM_PROGRAM_VERSION"
+    "LANG"
+    "LC_ALL"
+    "LC_CTYPE"
+    "LC_COLLATE"
+    "LC_MESSAGES"
+    "LC_MONETARY"
+    "LC_NUMERIC"
+    "LC_TIME"
+    "LC_ADDRESS"
+    "LC_IDENTIFICATION"
+    "LC_MEASUREMENT"
+    "LC_NAME"
+    "LC_PAPER"
+    "LC_TELEPHONE"
+    "TZ"
+    "EDITOR"
+    "VISUAL"
+    "PAGER"
+    "GIT_EDITOR"
+    "GIT_PAGER"
+    "NO_COLOR"
+    "FORCE_COLOR"
+    "CLICOLOR"
+    "CLICOLOR_FORCE"
+    "HTTP_PROXY"
+    "HTTPS_PROXY"
+    "NO_PROXY"
+    "http_proxy"
+    "https_proxy"
+    "no_proxy"
 
-    # クラウド・開発 CLI・パッケージレジストリ認証
-    ".aws"
-    ".azure"
-    ".kube"
-    ".docker"
-    ".config/gcloud"
-    ".config/gh"
-    ".config/github-copilot"
-    ".copilot"
-    ".config/.wrangler"
-    ".config/configstore"
-    ".config/atcoder-cli-nodejs"
-    ".local/share/online-judge-tools"
-    ".npmrc"
-    ".pypirc"
-    ".cargo/credentials"
-    ".cargo/credentials.toml"
-    ".gem/credentials"
-    ".cache/huggingface"
-    ".config/containers/auth.json"
-    ".local/share/containers/auth.json"
+    # NixOS 実行基盤
+    "LOCALE_ARCHIVE"
+    "LOCALE_ARCHIVE_2_27"
+    "TZDIR"
+    "TERMINFO_DIRS"
+    "NIX_LD"
+    "NIX_LD_LIBRARY_PATH"
+    "NIX_PROFILES"
+    "SSL_CERT_FILE"
+    "NIX_SSL_CERT_FILE"
 
-    # ブラウザ・デスクトップアプリ認証
-    ".mozilla"
-    ".config/mozilla"
-    ".config/chromium"
-    ".config/google-chrome"
-    ".config/BraveSoftware"
-    ".config/discord"
-    ".config/remmina"
-    ".local/share/remmina"
-    ".config/freerdp"
-    ".config/evolution"
-    ".local/share/evolution"
-    ".config/goa-1.0"
-    ".config/konsolesshconfig"
-    ".config/spotify-player"
-    ".local/share/GitKrakenCLI"
-    ".local/share/gk"
-    ".MathWorks"
-    ".steam"
-    ".local/share/Steam"
-
-    # プライベートな個人用ディレクトリ
-    "Desktop"
-    "Documents"
-    "Downloads"
-    "Music"
-    "Pictures"
-    "Public"
-    "Templates"
-    "Videos"
-    "myObsidian"
-
-    # シェル履歴（トークンやパスワードが残りやすい）
-    ".bash_history"
-    ".zsh_history"
-    ".local/share/fish/fish_history"
-
-    # 他 AI エージェントの認証・状態 & ホスト側オーケストレータのソケット
-    ".claude"
-    ".claude.json"
-    ".cache/claude-cli-nodejs"
-    ".codex"
-    ".config/Codex"
-    ".local/state/codex"
-    ".cache/Codex"
-    ".cache/codex-runtimes"
-    ".codebuddy.json"
-    ".t3"
-    ".config/t3code-v2"
-    ".gemini"
-    ".config/antigravity"
-    ".cache/antigravity"
-    ".local/share/opencode"
-    ".local/state/opencode"
-    ".cache/opencode"
-    ".config/herdr"
-    ".local/state/herdr"
+    # ホスト側で入った nix develop / devShell 用のビルド変数
+    "IN_NIX_SHELL"
+    "PKG_CONFIG_PATH"
+    "LD_LIBRARY_PATH"
+    "LIBRARY_PATH"
+    "C_INCLUDE_PATH"
+    "CPLUS_INCLUDE_PATH"
+    "NIX_CFLAGS_COMPILE"
+    "NIX_LDFLAGS"
+    "CC"
+    "CXX"
+    "AR"
+    "RANLIB"
+    "CMAKE_PREFIX_PATH"
+    "PYTHONPATH"
+    "VIRTUAL_ENV"
+    "RUST_SRC_PATH"
+    "NODE_PATH"
   ];
 
-  # stateDirs / stateFiles / unmasked: $HOME からの相対パス、または絶対パス。
-  # extraWritable / extraReadOnly / extraMasked: ホスト側の絶対パス（または $HOME 相対）。
+  # stateDirs / stateFiles / extraWritable / extraReadOnly:
+  #   絶対パス、または $HOME からの相対パス。
   workspace =
     {
       pkg,
@@ -130,8 +98,7 @@ let
       stateFiles ? [ ],
       extraWritable ? [ ],
       extraReadOnly ? [ ],
-      extraMasked ? [ ],
-      unmasked ? [ ],
+      passEnv ? [ ],
       extraEnv ? { },
       extraBwrapSetup ? "",
       extraCmdSetup ? "",
@@ -148,18 +115,51 @@ let
     pkgs.writeShellScriptBin bin ''
       set -eu
 
-      if [ "''${1-}" = "--no-bwrap" ]; then
-        shift
+      die() {
+        echo "${bin}: $*" >&2
+        exit 1
+      }
+
+      no_bwrap=0
+      with_gh=0
+      with_nix=0
+      cli_pass_env=()
+
+      while [ "$#" -gt 0 ]; do
+        case "$1" in
+          --no-bwrap)
+            no_bwrap=1
+            shift
+            ;;
+          --with-gh)
+            with_gh=1
+            shift
+            ;;
+          --with-nix)
+            with_nix=1
+            shift
+            ;;
+          --pass-env)
+            [ "$#" -ge 2 ] || die "--pass-env requires a variable name"
+            cli_pass_env+=( "$2" )
+            shift 2
+            ;;
+          --pass-env=*)
+            cli_pass_env+=( "''${1#--pass-env=}" )
+            shift
+            ;;
+          *)
+            break
+            ;;
+        esac
+      done
+
+      if [ "$no_bwrap" -eq 1 ]; then
         ${directEnvExports}
         exec ${pkg}/bin/${bin} "$@"
       fi
 
       workspace=$(pwd -P)
-
-      die() {
-        echo "${bin}: $*" >&2
-        exit 1
-      }
 
       resolve_path() {
         case "$1" in
@@ -168,7 +168,7 @@ let
         esac
       }
 
-      # ワークスペースとして広すぎる場所や /mnt/nas 配下は拒否する。
+      # 広すぎるディレクトリやシステム領域・NAS 配下はワークスペースとして拒否する。
       case "$workspace" in
         /mnt/nas|/mnt/nas/*)
           die "refusing to start from inside /mnt/nas (current directory: $workspace)" ;;
@@ -178,7 +178,6 @@ let
           die "refusing to use $workspace as a workspace" ;;
       esac
 
-      # 機密・状態ディレクトリの親や内部をワークスペースにすると保護が破れるので拒否する。
       for p in \
         "$HOME/.ssh" \
         "$HOME/.gnupg" \
@@ -187,7 +186,8 @@ let
         "$HOME/.cache" \
         "$HOME/.gemini" \
         "$HOME/.claude" \
-        "$HOME/.codex"; do
+        "$HOME/.codex" \
+        "$HOME/.pi"; do
         case "$p/" in
           "$workspace"/*) die "refusing to use $workspace as a workspace (it contains $p)" ;;
         esac
@@ -206,7 +206,6 @@ let
         p: ''state_files+=( "$(resolve_path ${lib.escapeShellArg p})" )''
       ) stateFiles}
 
-      # 初回起動でも状態が失われないように、ホスト側の状態ディレクトリ・ファイルを作る。
       for d in "''${state_dirs[@]}"; do
         ${coreutils}/bin/mkdir -p "$d"
       done
@@ -217,112 +216,7 @@ let
         fi
       done
 
-      # 遮蔽対象から除外するパス集合（自身の状態パス + 明示的な unmasked / extraWritable）。
-      declare -A unmasked_set=()
-      for p in "''${state_dirs[@]}" "''${state_files[@]}"; do
-        unmasked_set["$p"]=1
-      done
-      ${lib.concatMapStringsSep "\n" (
-        p: ''unmasked_set["$(resolve_path ${lib.escapeShellArg p})"]=1''
-      ) (unmasked ++ extraWritable)}
-
-      # ルート全体を読み取り専用でバインドする（非認証の config 類はそのまま読める）。
-      args=( --ro-bind / / )
-
-      # 外部マウント（/mnt/nas を含む /mnt, /media）やホストのランタイムソケット群
-      # （/run/user/$UID/{gvfs,ssh-agent,gnupg,keyring,bus,podman} 等）を空の tmpfs で遮蔽する。
-      add_tmpfs() {
-        if [ -d "$1" ]; then
-          args+=( --tmpfs "$1" )
-        fi
-      }
-      for d in /mnt /media /srv /boot /root /var /run /tmp; do
-        add_tmpfs "$d"
-      done
-
-      args+=(
-        --dir /var/tmp
-        --chmod 1777 /var/tmp
-        --symlink /run /var/run
-        --chmod 1777 /tmp
-        --dir /tmp/runtime
-        --chmod 0700 /tmp/runtime
-        # gh は ~/.config/gh を読めないと起動できないので、空の設定ディレクトリを
-        # 用意して GH_TOKEN と組み合わせて使う。
-        --dir /tmp/gh
-        --chmod 0700 /tmp/gh
-        --setenv GH_CONFIG_DIR /tmp/gh
-        --dev /dev
-        --tmpfs /dev/shm
-        --chmod 1777 /dev/shm
-        --proc /proc
-        --setenv TMPDIR /tmp
-        --setenv XDG_RUNTIME_DIR /tmp/runtime
-        --unsetenv SSH_AUTH_SOCK
-        --unsetenv DBUS_SESSION_BUS_ADDRESS
-        --unsetenv GPG_AGENT_INFO
-        --unsetenv XAUTHORITY
-        --cap-drop ALL
-        --unshare-user
-        --unshare-pid
-        --unshare-ipc
-        --disable-userns
-        # --new-session は制御端末から切り離すため SIGWINCH が届かず、
-        # kitty などのリサイズに TUI が追従しなくなる。
-        # TIOCSTI は最近のカーネルでは既定で無効 (dev.tty.legacy_tiocsti=0)。
-        --die-with-parent
-      )
-
-      ${envArgs}
-
-      # gh のログイン済みトークンをサンドボックスへ渡す。~/.config/gh は遮蔽
-      # されるため、GH_TOKEN がないとサンドボックス内の gh が未ログインになる。
-      gh_token=$(${pkgs.gh}/bin/gh auth token 2>/dev/null || true)
-      if [ -n "''${gh_token:-}" ]; then
-        args+=( --setenv GH_TOKEN "$gh_token" )
-      fi
-
-      # /run は tmpfs で隠すが、NixOS のシステムプロファイルだけは RO で戻す。
-      if [ -d /run/current-system ]; then
-        args+=( --ro-bind /run/current-system /run/current-system )
-      fi
-      if [ -d /run/wrappers ]; then
-        args+=( --ro-bind /run/wrappers /run/wrappers )
-      fi
-
-      # WSL では /etc/resolv.conf が /mnt/wsl/resolv.conf へのシンボリック
-      # リンクで、/mnt を tmpfs で遮蔽するとリンク切れになる。DNS 設定だけは
-      # 読み取り専用で戻す。
-      if [ -L /etc/resolv.conf ]; then
-        resolv_conf=$(${coreutils}/bin/readlink -f /etc/resolv.conf)
-        if [ -e "$resolv_conf" ]; then
-          args+=( --ro-bind "$resolv_conf" "$resolv_conf" )
-        fi
-      fi
-
-      # 認証・機密・プライベートパスを遮蔽する。
-      mask_path() {
-        local p="$1"
-        if [ -n "''${unmasked_set[$p]:-}" ] || [ "$p" = "$workspace" ]; then
-          return 0
-        fi
-        if [ -d "$p" ]; then
-          # ワークスペースが遮蔽対象ディレクトリ配下にある場合（例: ~/Documents/work）は
-          # 0500 の空 tmpfs にし、兄弟ファイルを隠しつつワークスペースの bind を通す。
-          case "$workspace" in
-            "$p"/*)
-              args+=( --perms 0500 --tmpfs "$p" ) ;;
-            *)
-              args+=( --perms 0000 --tmpfs "$p" ) ;;
-          esac
-        elif [ -e "$p" ]; then
-          args+=( --ro-bind ${emptyFile} "$p" )
-        fi
-      }
-
-      ${lib.concatMapStringsSep "\n" (
-        p: ''mask_path "$(resolve_path ${lib.escapeShellArg p})"''
-      ) (defaultHomeMasked ++ extraMasked)}
+      args=()
 
       add_ro() {
         if [ -e "$1" ]; then
@@ -335,7 +229,77 @@ let
         fi
       }
 
-      # 選択的 RW: エージェント自身の状態ディレクトリ・ファイルと追加許可パス。
+      # OS 実行基盤（RO）。ルート自体は bwrap 既定の空 tmpfs を使う。
+      args+=(
+        --dir /run
+        --dir /var/tmp
+        --chmod 1777 /var/tmp
+        --symlink /run /var/run
+        --tmpfs /tmp
+        --chmod 1777 /tmp
+        --dir /tmp/runtime
+        --chmod 0700 /tmp/runtime
+        --dev /dev
+        --tmpfs /dev/shm
+        --chmod 1777 /dev/shm
+        --proc /proc
+      )
+
+      for p in \
+        /nix/store \
+        /nix/var/nix/profiles \
+        /nix/profile \
+        /bin \
+        /usr \
+        /lib \
+        /lib64 \
+        /run/current-system \
+        /etc; do
+        add_ro "$p"
+      done
+
+      # WSL の /etc/resolv.conf は /mnt/wsl/resolv.conf への symlink なので実体も戻す。
+      if [ -L /etc/resolv.conf ]; then
+        resolv_conf=$(${coreutils}/bin/readlink -f /etc/resolv.conf)
+        case "$resolv_conf" in
+          /etc/*|/nix/store/*) ;;
+          *) add_ro "$resolv_conf" ;;
+        esac
+      fi
+
+      args+=(
+        --cap-drop ALL
+        --unshare-user
+        --unshare-pid
+        --unshare-ipc
+        --disable-userns
+        # --new-session は制御端末から切り離すため SIGWINCH が届かず、
+        # kitty などのリサイズに TUI が追従しなくなる。
+        # TIOCSTI は最近のカーネルでは既定で無効 (dev.tty.legacy_tiocsti=0)。
+        --die-with-parent
+      )
+
+      if [ "$with_nix" -eq 1 ]; then
+        add_rw /nix/var/nix/daemon-socket
+        add_ro /nix/var/nix/db
+      fi
+
+      # $HOME は空の揮発 tmpfs にし、必要なプロファイル・設定・自身の状態だけを生やす。
+      args+=( --perms 0700 --tmpfs "$HOME" )
+
+      for p in \
+        "$HOME/.nix-profile" \
+        "$HOME/.local/state/nix/profile" \
+        "$HOME/.config/git/config" \
+        "$HOME/.config/git/ignore" \
+        "$HOME/.gitconfig"; do
+        add_ro "$p"
+      done
+
+      if [ "$with_nix" -eq 1 ]; then
+        add_ro "$HOME/.local/share/direnv"
+      fi
+
       for p in "''${state_dirs[@]}" "''${state_files[@]}"; do
         add_rw "$p"
       done
@@ -351,6 +315,49 @@ let
       # 起動時のワークスペースだけを RW でバインドする。
       args+=( --bind "$workspace" "$workspace" --chdir "$workspace" )
 
+      # 環境変数は --clearenv で一度すべて落とし、ホワイトリストだけ転送する。
+      args+=( --clearenv )
+
+      pass_env() {
+        local name="$1"
+        case "$name" in
+          ""|*[!A-Za-z0-9_]*|[0-9]*)
+            die "invalid environment variable name: $name" ;;
+        esac
+        if [ -n "''${!name+x}" ]; then
+          args+=( --setenv "$name" "''${!name}" )
+        fi
+      }
+
+      ${lib.concatMapStringsSep "\n" (
+        name: "pass_env ${lib.escapeShellArg name}"
+      ) (defaultPassEnv ++ passEnv)}
+      for name in "''${cli_pass_env[@]}"; do
+        pass_env "$name"
+      done
+
+      args+=(
+        --setenv TMPDIR /tmp
+        --setenv XDG_RUNTIME_DIR /tmp/runtime
+      )
+
+      ${envArgs}
+
+      if [ "$with_gh" -eq 1 ]; then
+        # gh は設定ディレクトリが無いと動かないため空の /tmp/gh を割り当てる。
+        args+=(
+          --dir /tmp/gh
+          --chmod 0700 /tmp/gh
+          --setenv GH_CONFIG_DIR /tmp/gh
+        )
+        gh_token=$(${pkgs.gh}/bin/gh auth token 2>/dev/null || true)
+        if [ -n "''${gh_token:-}" ]; then
+          args+=( --setenv GH_TOKEN "$gh_token" )
+        else
+          echo "${bin}: warning: --with-gh was set, but gh auth token returned nothing" >&2
+        fi
+      fi
+
       cmd_args=()
       ${extraCmdSetup}
 
@@ -363,18 +370,16 @@ let
       bin ? "opencode",
       extraWritable ? [ ],
       extraReadOnly ? [ ],
-      extraMasked ? [ ],
-      unmasked ? [ ],
+      passEnv ? [ ],
     }:
     workspace {
       inherit
         pkg
         bin
         extraWritable
-        extraReadOnly
-        extraMasked
-        unmasked
+        passEnv
         ;
+      extraReadOnly = [ ".config/opencode" ] ++ extraReadOnly;
       stateDirs = [
         ".local/share/opencode"
         ".local/state/opencode"
@@ -420,8 +425,7 @@ let
       bin ? "claude",
       extraWritable ? [ ],
       extraReadOnly ? [ ],
-      extraMasked ? [ ],
-      unmasked ? [ ],
+      passEnv ? [ ],
     }:
     workspace {
       inherit
@@ -429,8 +433,7 @@ let
         bin
         extraWritable
         extraReadOnly
-        extraMasked
-        unmasked
+        passEnv
         ;
       stateDirs = [
         ".claude"
@@ -447,8 +450,7 @@ let
       bin ? "codex",
       extraWritable ? [ ],
       extraReadOnly ? [ ],
-      extraMasked ? [ ],
-      unmasked ? [ ],
+      passEnv ? [ ],
     }:
     workspace {
       inherit
@@ -456,14 +458,38 @@ let
         bin
         extraWritable
         extraReadOnly
-        extraMasked
-        unmasked
+        passEnv
         ;
       stateDirs = [
         ".codex"
         ".local/state/codex"
         ".cache/codex-runtimes"
       ];
+    };
+
+  pi =
+    {
+      pkg,
+      bin ? "pi",
+      extraWritable ? [ ],
+      extraReadOnly ? [ ],
+      passEnv ? [ ],
+    }:
+    workspace {
+      inherit
+        pkg
+        bin
+        extraWritable
+        extraReadOnly
+        passEnv
+        ;
+      stateDirs = [
+        ".pi"
+      ];
+      extraEnv = {
+        # Nix がバージョンを管理しているため起動時の更新確認を止める。
+        PI_SKIP_VERSION_CHECK = "1";
+      };
     };
 in
 {
@@ -472,5 +498,6 @@ in
     opencode
     claude
     codex
+    pi
     ;
 }

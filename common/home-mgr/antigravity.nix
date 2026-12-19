@@ -14,7 +14,7 @@ in
     llmAgents.antigravity-cli
   ];
 
-  # OpenCode / Codex / Claude Code と共通のグローバル指示とスキル。
+  # OpenCode / Codex / Claude Code / pi と共通のグローバル指示とスキル。
   home.file = (agentSkills ".gemini/config/skills") // {
     ".gemini/config/AGENTS.md".source = ../agents/AGENTS.md;
     ".gemini/config/skills/herdr-opencode" = {

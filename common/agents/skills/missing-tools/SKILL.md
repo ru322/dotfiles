@@ -38,6 +38,7 @@ Use this workflow when a command is unavailable in the current shell.
 ## Notes
 
 - Never install missing tools globally. Do not use commands such as `npm install -g`, `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `uv tool install`, `brew install`, or language-specific global installers to resolve a missing command.
+- If `nix` or `direnv` cannot reach `nix-daemon` inside a strict sandbox, do not bypass the sandbox or install globally. Report the missing command and ask the user to start from an active `nix develop` shell or with `--with-nix`.
 - Prefer `direnv exec .` first because project-local dev shells often already provide the right tool version and environment variables.
 - Comma automatically finds and runs the nixpkgs package containing the requested command.
 - Use fish for shell wrapping in this dotfiles environment:

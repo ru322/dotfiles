@@ -12,13 +12,15 @@ let
   };
 in
 {
-  # OpenCode / Codex で共有するグローバル指示とスキル。
+  # OpenCode / Codex / pi で共有するグローバル指示とスキル。
   home.file =
     (agentSkills ".config/opencode/skills")
     // (agentSkills ".codex/skills")
+    // (agentSkills ".pi/agent/skills")
     // {
       ".config/opencode/AGENTS.md".source = ../agents/AGENTS.md;
       ".codex/AGENTS.md".source = ../agents/AGENTS.md;
+      ".pi/agent/AGENTS.md".source = ../agents/AGENTS.md;
     };
 
   programs.codex = {
@@ -26,11 +28,12 @@ in
     package = llmAgents.codex;
   };
   home.packages = [
-    # RO ベース + 機密マスク + 選択的 RW で隔離する。
+    # ホワイトリスト方式の bwrap で隔離する。
     (sandbox.opencode { pkg = opencode; })
     # programs.codex が入れる本物の codex より優先して、ラッパーを PATH に置く。
     # cfg.package は本物のままなので、ホームマネージャーのバージョン判定は壊れない。
     (lib.hiPrio (sandbox.codex { pkg = llmAgents.codex; }))
+    (sandbox.pi { pkg = llmAgents.pi; })
     pkgs.bubblewrap
   ];
 }
