@@ -217,6 +217,8 @@ install_mise_and_tools() {
   fi
 
   export PATH="$LOCAL_BIN:$HOME/.local/share/mise/shims:$PATH"
+  # npm.shell_out = true で標準 npm を使うため、先に node を入れてから残りを導入する。
+  "$mise_bin" install --yes node
   "$mise_bin" install --yes
 }
 

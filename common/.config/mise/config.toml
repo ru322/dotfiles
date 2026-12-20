@@ -1,4 +1,9 @@
 # 非 Nix / スパコン環境向けに install.sh から ~/.config/mise/config.toml へ配置する。
+[settings.npm]
+# スパコンの共有 FS (NFS 等) 上で内蔵 aube の .maintenance.lock が失敗するため、標準 npm CLI を使う。
+package_manager = "npm"
+shell_out = true
+
 [tools]
 neovim = "latest"
 node = "lts"
