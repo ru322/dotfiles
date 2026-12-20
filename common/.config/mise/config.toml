@@ -4,12 +4,17 @@
 package_manager = "npm"
 shell_out = true
 
+[settings.cargo]
+# 公式ビルド済み tree-sitter が glibc 2.35+ 要求のため、ホストの glibc 向けにソースビルドする。
+binstall = false
+
 [tools]
 neovim = "latest"
 node = "lts"
+rust = "latest"
 ripgrep = "latest"
 fd = "latest"
 fzf = "latest"
 gh = "latest"
 jq = "latest"
-tree-sitter = "latest"
+"cargo:tree-sitter-cli" = "latest"
