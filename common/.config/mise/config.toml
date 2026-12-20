@@ -7,7 +7,6 @@ shell_out = true
 [tools]
 neovim = "latest"
 node = "lts"
-"npm:@earendil-works/pi-coding-agent" = "latest"
 ripgrep = "latest"
 fd = "latest"
 fzf = "latest"

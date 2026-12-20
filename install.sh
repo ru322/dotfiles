@@ -125,8 +125,9 @@ install_configs() {
   # mise
   link_item "$DOTFILES/common/.config/mise/config.toml" "$XDG_CONFIG_HOME/mise/config.toml"
 
-  # pi (AGENTS.md + skills)
+  # pi (AGENTS.md + skills + bwrap ラッパー)
   link_item "$DOTFILES/common/agents/AGENTS.md" "$HOME/.pi/agent/AGENTS.md"
+  link_item "$DOTFILES/common/agents/pi/pi-bwrap.sh" "$LOCAL_BIN/pi"
   local skill_dir skill_name
   for skill_dir in "$DOTFILES"/common/agents/skills/*; do
     [[ -d "$skill_dir" ]] || continue
@@ -217,9 +218,14 @@ install_mise_and_tools() {
   fi
 
   export PATH="$LOCAL_BIN:$HOME/.local/share/mise/shims:$PATH"
-  # npm.shell_out = true で標準 npm を使うため、先に node を入れてから残りを導入する。
-  "$mise_bin" install --yes node
   "$mise_bin" install --yes
+}
+
+install_pi() {
+  echo "==> Installing pi into isolated prefix"
+  local pi_prefix="${PI_AGENT_PREFIX:-$HOME/.local/share/pi-agent}"
+  mkdir -p "$pi_prefix"
+  npm install --prefix "$pi_prefix" --ignore-scripts @earendil-works/pi-coding-agent
 }
 
 merge_pi_settings() {
@@ -255,6 +261,7 @@ install_configs
 if [[ "$WITH_TOOLS" -eq 1 ]]; then
   install_fish
   install_mise_and_tools
+  install_pi
 fi
 
 export PATH="$LOCAL_BIN:$HOME/.local/share/mise/shims:$PATH"
