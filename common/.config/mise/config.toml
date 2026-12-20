@@ -1,0 +1,10 @@
+# 非 Nix / スパコン環境向けに install.sh から ~/.config/mise/config.toml へ配置する。
+[tools]
+neovim = "latest"
+node = "lts"
+"npm:@earendil-works/pi-coding-agent" = "latest"
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
+jq = "latest"
+tree-sitter = "latest"
