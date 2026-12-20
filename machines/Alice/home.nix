@@ -23,6 +23,7 @@
     ../../common/home-mgr/zsh.nix
     ../../common/home-mgr/fish.nix
     ../../common/home-mgr/ssh.nix
+    ../../common/home-mgr/sshfs.nix
     #../../common/home-mgr/nixos-vscoder-server.nix
     #../../common/home-mgr/docker-cli.nix
     ../../common/home-mgr/codex.nix
