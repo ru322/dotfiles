@@ -80,5 +80,6 @@ in
     thorium-reader
     google-chrome
     vlc
+    krita
   ];
 }

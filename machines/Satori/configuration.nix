@@ -25,6 +25,7 @@ in
     ../../common/nixos/gvfs.nix
     ../../common/nixos/podman.nix
     ../../common/nixos/incus.nix
+    ../../common/nixos/opentabletdriver.nix
     ./agent-keepawake.nix
   ];
 
