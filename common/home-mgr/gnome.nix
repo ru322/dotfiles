@@ -205,6 +205,8 @@ in
       binding = "<Super>e";
     };
 
+    "org/gnome/settings-daemon/plugins/power".idle-dim = false;
+
     # Tray icons for Steam, Discord and other AppIndicator/StatusNotifier
     # applications, plus the permanent left dock.
     "org/gnome/shell" = {
