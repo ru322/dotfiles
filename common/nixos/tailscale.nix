@@ -5,6 +5,7 @@ let
       config.wsl.defaultUser
     else
       "koyama";
+  tailscaleHome = config.users.users.${tailscaleUser}.home or "/home/${tailscaleUser}";
 in
 {
   services.tailscale = {
@@ -42,13 +43,15 @@ in
     after = [ "tailscaled.service" ];
     wants = [ "tailscaled.service" ];
     wantedBy = [ "multi-user.target" ];
+    unitConfig = {
+      ConditionPathIsDirectory = "${tailscaleHome}/Downloads";
+    };
     serviceConfig = {
       Type = "simple";
       User = tailscaleUser;
       Restart = "on-failure";
       RestartSec = "15s";
-      ConditionPathIsDirectory = "%h/Downloads";
-      ExecStart = "${config.services.tailscale.package}/bin/tailscale file get --loop --verbose --conflict=rename %h/Downloads";
+      ExecStart = "${config.services.tailscale.package}/bin/tailscale file get --loop --verbose --conflict=rename ${tailscaleHome}/Downloads";
     };
   };
 }

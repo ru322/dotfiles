@@ -80,6 +80,7 @@ in
     powerManagement.enable = true;
   };
   boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
+  boot.kernel.sysctl."kernel.sysrq" = 1;
 
   networking.hostName = "Alice"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
