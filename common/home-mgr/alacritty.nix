@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 {
   imports = [ ./terminal-font.nix ];
 
@@ -6,7 +6,6 @@
     enable = true;
     theme = "solarized_dark";
     settings = {
-      terminal.shell.program = "${pkgs.tmux}/bin/tmux";
       font = {
         normal.family = config.my.terminalFont.family;
         size = config.my.terminalFont.sizePt;
