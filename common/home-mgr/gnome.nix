@@ -280,6 +280,20 @@ in
       pipeline = "pipeline_default";
       corner-radius = 0;
     };
+
+    # Frosted-glass wallpaper blur behind Alacritty (ignoring underlying windows).
+    # Keep actor opacity at 255 so text stays crisp; Alacritty's own
+    # window.opacity controls the background translucency.
+    "org/gnome/shell/extensions/blur-my-shell/applications" = {
+      blur = true;
+      static-blur = true;
+      pipeline = "pipeline_default";
+      opacity = 255;
+      dynamic-opacity = false;
+      corner-radius = 0;
+      enable-all = false;
+      whitelist = [ "Alacritty" ];
+    };
   };
 
   home.packages = with pkgs; [

@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 {
   imports = [ ./terminal-font.nix ];
 
@@ -6,17 +6,19 @@
     enable = true;
     theme = "solarized_dark";
     settings = {
+      terminal.shell.program = "${pkgs.tmux}/bin/tmux";
       font = {
         normal.family = config.my.terminalFont.family;
         size = config.my.terminalFont.sizePt;
       };
       window = {
-        opacity = 1.0;
+        opacity = 0.8;
         padding = {
           x = 8;
           y = 8;
         };
-        decorations = "Full";
+        dynamic_padding = true;
+        decorations = "None";
       };
       cursor.style.shape = "Beam";
     };
