@@ -4,7 +4,7 @@
 
   programs.alacritty = {
     enable = true;
-    theme = "tokyo_night";
+    theme = "solarized_dark";
     settings = {
       font = {
         normal.family = config.my.terminalFont.family;
