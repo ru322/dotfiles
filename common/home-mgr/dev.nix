@@ -42,6 +42,7 @@
     gtkwave
     iverilog
     lazygit
+    fossil
     sqlite
     bun
   ];
