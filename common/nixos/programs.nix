@@ -31,7 +31,6 @@
       enable = true;
       defaultEditor = true;
     };
-    starship.enable = true;
     zsh.enable = true;
     fish.enable = true;
     nix-ld.enable = true;

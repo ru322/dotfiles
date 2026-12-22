@@ -1,0 +1,77 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+scan_timeout = 30
+command_timeout = 500
+
+# 不要な言語・クラウド検出スキャンを省き、共有 FS / SSH 先でも高速に返す
+format = """
+[$directory](bold cyan)\
+$git_branch\
+$git_status\
+$nix_shell\
+$cmd_duration\
+$status\
+$line_break\
+[$character](bold green)"""
+
+[profiles]
+ssh = """
+$username$hostname\
+[$directory](bold yellow)\
+$git_branch\
+$git_status\
+$nix_shell\
+$cmd_duration\
+$status\
+$line_break\
+[$character](bold yellow)"""
+
+[username]
+show_always = true
+format = "[ $user]($style)"
+style_user = "bold black bg:yellow"
+style_root = "bold white bg:red"
+
+[hostname]
+ssh_only = false
+trim_at = "."
+format = "[@$hostname ]($style) "
+style = "bold black bg:yellow"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+format = "$path[$read_only]($read_only_style) "
+style = ""
+read_only = " [ro]"
+read_only_style = "bold red"
+
+[git_branch]
+format = "on [$symbol$branch(:$remote_branch)]($style) "
+style = "bold purple"
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style) )'
+style = "bold red"
+ignore_submodules = true
+
+[nix_shell]
+format = "via [$symbol$state( \\($name\\))]($style) "
+symbol = "nix:"
+style = "bold blue"
+
+[cmd_duration]
+min_time = 2000
+format = "took [$duration]($style) "
+style = "bold yellow"
+
+[status]
+disabled = false
+format = "[$status]($style) "
+style = "bold red"
+
+[character]
+success_symbol = "❯"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
