@@ -38,6 +38,7 @@
     ../../common/home-mgr/gimp.nix
     ../../common/home-mgr/obsidian.nix
     ../../common/home-mgr/unity.nix
+    ../../common/home-mgr/alacritty.nix
     ../../common/home-mgr/ghostty.nix
     ../../common/home-mgr/kitty.nix
     ../../common/home-mgr/claude.nix
