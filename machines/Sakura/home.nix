@@ -23,6 +23,7 @@
     #../../common/home-mgr/docker-cli.nix
     ../../common/home-mgr/codex.nix
     ../../common/home-mgr/pi.nix
+    ../../common/home-mgr/nh-clean.nix
   ];
 
   # Hyprland config

@@ -39,6 +39,7 @@ in
     ../../common/home-mgr/tmux.nix
     ../../common/home-mgr/yazi.nix
     ../../common/home-mgr/herdr-core.nix
+    ../../common/home-mgr/nh-clean.nix
   ];
 
   programs.fish.shellInit = ''
