@@ -43,7 +43,7 @@ in
   environment.etc."niri/config.kdl".source = ../.config/niri/config.kdl;
   environment.etc."niri/Top14.png".source = dimmedWallpaper;
 
-  # File chooser runs yazi in a terminal (configured in common/home-mgr/niri.nix).
+  # File chooser runs yazi in a terminal (configured in common/home-mgr/termfilechooser.nix).
   xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
   xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "termfilechooser";
 }

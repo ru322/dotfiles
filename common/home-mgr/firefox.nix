@@ -18,7 +18,7 @@ in
       path = "ykx3zsb2.default";
       settings = {
         # Always go through xdg-desktop-portal so the file chooser is yazi
-        # (termfilechooser, see common/nixos/niri.nix).
+        # (termfilechooser, see common/nixos/gnome.nix and common/nixos/niri.nix).
         "widget.use-xdg-desktop-portal.file-picker" = 1;
         # Load userChrome.css below.
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;

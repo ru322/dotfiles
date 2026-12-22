@@ -31,6 +31,24 @@ in
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
 
+  # File chooser runs yazi in alacritty (configured in common/home-mgr/termfilechooser.nix).
+  # Defining xdg.portal.config.gnome shadows gnome-session's gnome-portals.conf,
+  # so keep its default and Secret mappings alongside the FileChooser override.
+  xdg.portal = {
+    extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
+    config.gnome = {
+      default = [
+        "gnome"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.Secret" = [
+        "oo7-portal"
+        "gnome-keyring"
+      ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
+    };
+  };
+
   # Home Manager's dconf settings and GNOME applications need this service.
   programs.dconf.enable = true;
   services.gnome.gnome-keyring.enable = true;

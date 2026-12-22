@@ -34,6 +34,8 @@ let
   };
 in
 {
+  imports = [ ./termfilechooser.nix ];
+
   home.pointerCursor = {
     enable = true;
     package = pkgs.afterglow-cursors-recolored;
