@@ -283,9 +283,9 @@ in
       corner-radius = 0;
     };
 
-    # Frosted-glass wallpaper blur behind Alacritty (ignoring underlying windows).
-    # Keep actor opacity at 255 so text stays crisp; Alacritty's own
-    # window.opacity controls the background translucency.
+    # Frosted-glass wallpaper blur behind Alacritty and kitty (ignoring
+    # underlying windows). Keep actor opacity at 255 so text stays crisp;
+    # each terminal's own opacity setting controls the background translucency.
     "org/gnome/shell/extensions/blur-my-shell/applications" = {
       blur = true;
       static-blur = true;
@@ -294,7 +294,10 @@ in
       dynamic-opacity = false;
       corner-radius = 0;
       enable-all = false;
-      whitelist = [ "Alacritty" ];
+      whitelist = [
+        "Alacritty"
+        "kitty"
+      ];
     };
   };
 
