@@ -81,5 +81,6 @@ in
     google-chrome
     vlc
     krita
+    rpi-imager
   ];
 }
