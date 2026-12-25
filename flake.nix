@@ -69,9 +69,6 @@
         pkgs = import inputs.nixpkgs {
           system = "x86_64-linux";
           config.allowUnfree = true;
-          # rider 2026.2.4 は既知の CVE で insecure 指定。修正版 (2026.3.x)
-          # が nixpkgs 26.11 に入るまで許可する。
-          config.permittedInsecurePackages = [ "rider-2026.2.4" ];
         };
         extraSpecialArgs = {
           inherit inputs;
@@ -96,7 +93,6 @@
         pkgs = import inputs.nixpkgs {
           system = "x86_64-linux";
           config.allowUnfree = true;
-          config.permittedInsecurePackages = [ "rider-2026.2.4" ];
         };
         extraSpecialArgs = {
           inherit inputs;
@@ -121,7 +117,6 @@
         pkgs = import inputs.nixpkgs {
           system = "x86_64-linux";
           config.allowUnfree = true;
-          config.permittedInsecurePackages = [ "rider-2026.2.4" ];
         };
         extraSpecialArgs = {
           inherit inputs;
