@@ -20,6 +20,7 @@ in
     ../../common/nixos/fonts.nix
     ../../common/nixos/nixos-vscode-server.nix
     ../../common/nixos/tailscale.nix
+    ../../common/nixos/openvpn.nix
     ../../common/nixos/steam.nix
     ../../common/nixos/gaming.nix
     ../../common/nixos/gvfs.nix
