@@ -16,6 +16,7 @@ in
       hackgen-nf-font
       nerd-fonts."m+"
       azuki
+      orbitron
       # Free substitutes for Microsoft Symbol and MathType's MT Extra, which are
       # proprietary and absent from nixpkgs. Aliased below.
       symbola
